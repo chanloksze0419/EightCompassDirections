@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>八個方向互動學習室｜香港小學數學</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #fffbeb 52%, #f0fdf4 100%);
+      min-height: 100vh;
+      overflow-y: auto;
+    }
+
+    .character-group {
+      transform-origin: 150px 150px;
+    }
+
+    .quiz-character-group {
+      transform-origin: 130px 130px;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.78; }
+      50% { opacity: 1; }
+    }
+
+    .vision-cone {
+      animation: pulseGlow 2.2s infinite ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.65); opacity: 0; }
+      80% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .beacon-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #93c5fd;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #60a5fa;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-200">
+
+  <!-- 頂部導覽與左上方獨立聲音控制列 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md shadow-sm border-b border-sky-100">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+
+      <!-- 左上方：獨立背景音樂與遊戲音效開關 + 標題 -->
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 sm:gap-4 w-full lg:w-auto">
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200">
+          <button id="btn-toggle-bgm" type="button" onclick="toggleBgm()"
+            class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-slate-600 shadow-sm hover:bg-sky-50">
+            <span id="bgm-icon">🔇</span>
+            <span>背景音樂：<strong id="bgm-status">關</strong></span>
+          </button>
+          <button id="btn-toggle-sfx" type="button" onclick="toggleSfx()"
+            class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-emerald-500 text-white shadow-sm hover:bg-emerald-600">
+            <span id="sfx-icon">🔊</span>
+            <span>遊戲音效：<strong id="sfx-status">開</strong></span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="9" />
+              <polygon points="12 5 14.5 12 12 19 9.5 12 12 5" fill="currentColor" />
+              <circle cx="12" cy="12" r="1.5" fill="#fff" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-black text-slate-800 tracking-tight">八個方向互動學習室</h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 font-medium">香港小學數學課程（度量範疇）</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右上方：僅設「探索模式」及「考考你」兩個模式按鈕 -->
+      <nav class="flex bg-slate-100 p-1.5 rounded-2xl w-full sm:w-auto shadow-inner">
+        <button id="btn-mode-explore" type="button" onclick="switchMode('explore')"
+          class="flex-1 sm:flex-initial px-5 sm:px-6 py-2 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-sky-600 text-white shadow-md">
+          <span>🧭</span> 探索模式
+        </button>
+        <button id="btn-mode-quiz" type="button" onclick="switchMode('quiz')"
+          class="flex-1 sm:flex-initial px-5 sm:px-6 py-2 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
+          <span>🎯</span> 考考你
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 py-6 pb-24">
+
+    <!-- ========================================================== -->
+    <!-- 模式一：探索模式                                           -->
+    <!-- ========================================================== -->
+    <section id="section-explore" class="space-y-6">
+
+      <!-- 探索工具列：逐步顯示方向與隨機轉換「北」的方向 -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-sky-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-reveal-three" type="button" onclick="revealThreeDirections()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100 transition flex items-center gap-1.5">
+            <span>🧭</span> 顯示三個方向（東、南、西）
+          </button>
+
+          <button id="btn-reveal-all" type="button" onclick="revealAllDirections()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition flex items-center gap-1.5">
+            <span>✨</span> 顯示所有方向
+          </button>
+
+          <button id="btn-reset-north-only" type="button" onclick="resetOnlyNorthVisible()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
+            <span>🙈</span> 重設只顯示北
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-random-north" type="button" onclick="randomizeNorthSlot()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition flex items-center gap-1.5">
+            <span>🎲</span> 隨機轉換「北」的方向
+          </button>
+
+          <button id="btn-north-top" type="button" onclick="resetNorthToTop()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition flex items-center gap-1.5">
+            <span>⬆️</span> 北重設回正上方
+          </button>
+        </div>
+      </div>
+
+      <!-- 左右雙欄互動卡片 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- 左側卡片（5欄）：認識八個方向（中英對照羅盤） -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-sky-100 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-3">
+            <h2 class="text-lg font-black text-slate-800 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm">1</span>
+              認識八個方向
+            </h2>
+            <span id="north-position-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200">
+              「北 (N)」在正上方
+            </span>
+          </div>
+
+          <div class="w-full max-w-[340px] aspect-square my-2 relative select-none">
+            <svg id="compass-svg" viewBox="0 0 300 300" class="w-full h-full drop-shadow-sm">
+              <circle cx="150" cy="150" r="140" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3" />
+              <circle cx="150" cy="150" r="102" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4 4" />
+
+              <!-- 米字格輔助線 -->
+              <g id="explore-grid-lines" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.75">
+                <line x1="150" y1="20" x2="150" y2="280" />
+                <line x1="20" y1="150" x2="280" y2="150" />
+                <line x1="58" y1="58" x2="242" y2="242" />
+                <line x1="242" y1="58" x2="58" y2="242" />
+              </g>
+
+              <!-- 八角星底圖（隨「北」的位置旋轉） -->
+              <g id="compass-star-group" opacity="0.18" style="transform-origin: 150px 150px; transition: transform 0.45s ease-out;">
+                <polygon points="150,35 166,134 265,150 166,166 150,265 134,166 35,150 134,134" fill="#0284c7" />
+                <polygon points="75,75 150,132 225,75 168,150 225,225 150,168 75,225 132,150" fill="#10b981" />
+              </g>
+
+              <!-- 中心醒目十字加尖嘴並寫上「北」字的方向標 -->
+              <g id="explore-center-north-cross"></g>
+
+              <!-- 動態生成的八個方向節點 -->
+              <g id="compass-nodes-layer"></g>
+            </svg>
+          </div>
+
+          <!-- 點擊方向後的資訊卡 -->
+          <div id="compass-detail-card" class="w-full mt-2 bg-gradient-to-r from-sky-50 to-indigo-50 rounded-2xl p-4 border border-sky-200 text-center">
+            <div class="flex items-center justify-center gap-3 mb-1">
+              <span id="detail-zh" class="text-2xl font-black text-rose-600">北</span>
+              <span id="detail-abbr" class="px-2.5 py-0.5 rounded-lg bg-rose-600 text-white font-black text-base">N</span>
+              <span id="detail-en" class="text-lg font-bold text-slate-700">North</span>
+            </div>
+            <p id="detail-desc" class="text-sm text-slate-600 font-medium">
+              與「南」相對，順時針轉 1 個直角是「東」，逆時針轉 1 個直角是「西」
+            </p>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium mt-2">💡 點擊羅盤上的「？」圓圈亦可逐一揭曉方向</p>
+        </div>
+
+        <!-- 右側卡片（7欄）：人物轉向演示 -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-sky-100 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-black text-slate-800 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-sm">2</span>
+              人物轉向演示
+            </h2>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              每轉 1 個直角 ＝ 轉過 2 個方向格
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+
+            <!-- 俯視圖 SVG 畫布 (6欄) -->
+            <div class="md:col-span-6 flex flex-col items-center">
+              <div class="w-full max-w-[300px] aspect-square bg-gradient-to-b from-emerald-50 to-teal-50 rounded-3xl border-2 border-emerald-200 p-2 shadow-inner relative">
+                <svg id="topdown-svg" viewBox="0 0 300 300" class="w-full h-full">
+                  <circle cx="150" cy="150" r="122" fill="#ffffff" stroke="#a7f3d0" stroke-width="2" />
+                  <g stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4">
+                    <line x1="150" y1="32" x2="150" y2="268" />
+                    <line x1="32" y1="150" x2="268" y2="150" />
+                    <line x1="66" y1="66" x2="234" y2="234" />
+                    <line x1="234" y1="66" x2="66" y2="234" />
+                  </g>
+
+                  <!-- 轉向軌跡弧線層 -->
+                  <g id="turn-arc-layer"></g>
+
+                  <!-- 外圍八方向方位標示（隨「北」的位置同步） -->
+                  <g id="topdown-labels-layer"></g>
+
+                  <!-- 小明正上方俯視角色 -->
+                  <g id="xiaoming-character" class="character-group">
+                    <defs>
+                      <linearGradient id="visionGrad" x1="0" y1="1" x2="0" y2="0">
+                        <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.5" />
+                        <stop offset="100%" stop-color="#fef08a" stop-opacity="0.06" />
+                      </linearGradient>
+                    </defs>
+
+                    <!-- 黃色視線光束 -->
+                    <path d="M 150 150 L 105 42 A 115 115 0 0 1 195 42 Z" fill="url(#visionGrad)" class="vision-cone" />
+
+                    <!-- 前方指示箭咀 -->
+                    <polygon points="150,34 140,51 160,51" fill="#ea580c" />
+                    <text x="150" y="71" text-anchor="middle" font-size="11" font-weight="900" fill="#c2410c">面向</text>
+
+                    <!-- 背後指示標籤 -->
+                    <text x="150" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">背向</text>
+
+                    <!-- 藍色左手袖子與手環（標示「左」） -->
+                    <rect x="110" y="108" width="14" height="34" rx="7" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2" />
+                    <rect x="110" y="109" width="14" height="6" rx="2" fill="#93c5fd" stroke="#1e40af" stroke-width="1.2" />
+                    <circle cx="117" cy="103" r="6" fill="#fed7aa" stroke="#c2410c" stroke-width="1.5" />
+                    <text x="98" y="128" text-anchor="end" font-size="11" font-weight="900" fill="#1d4ed8">左</text>
+
+                    <!-- 紅色右手袖子與手環（標示「右」） -->
+                    <rect x="176" y="108" width="14" height="34" rx="7" fill="#ef4444" stroke="#b91c1c" stroke-width="2" />
+                    <rect x="176" y="109" width="14" height="6" rx="2" fill="#fca5a5" stroke="#991b1b" stroke-width="1.2" />
+                    <circle cx="183" cy="103" r="6" fill="#fed7aa" stroke="#c2410c" stroke-width="1.5" />
+                    <text x="202" y="128" text-anchor="start" font-size="11" font-weight="900" fill="#b91c1c">右</text>
+
+                    <!-- 左右肩膀與上衣 -->
+                    <ellipse cx="150" cy="152" rx="40" ry="22" fill="#38bdf8" stroke="#0284c7" stroke-width="2.5" />
+
+                    <!-- 頭頂頭髮、前方眼睛與鼻子朝向 -->
+                    <polygon points="150,114 143,126 157,126" fill="#fed7aa" stroke="#c2410c" stroke-width="1.5" />
+                    <circle cx="150" cy="148" r="23" fill="#1e293b" />
+                    <path d="M 145 144 Q 150 139 155 144" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" />
+                    <circle cx="143" cy="130" r="2.8" fill="#ffffff" />
+                    <circle cx="157" cy="130" r="2.8" fill="#ffffff" />
+                    <circle cx="143" cy="129" r="1.4" fill="#0f172a" />
+                    <circle cx="157" cy="129" r="1.4" fill="#0f172a" />
+                    <text x="150" y="158" text-anchor="middle" font-size="10" font-weight="900" fill="#ffffff">小明</text>
+                  </g>
+                </svg>
+              </div>
+              <p class="text-xs text-slate-500 mt-2 font-medium text-center">💡 藍色袖子手環為「左」，紅色袖子手環為「右」，黃色光束為視線方向</p>
+            </div>
+
+            <!-- 操控面板 (6欄) -->
+            <div class="md:col-span-6 bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-4">
+              <!-- ① 初始面向選擇器 -->
+              <div>
+                <label for="select-initial-dir" class="block text-xs font-black text-slate-600 tracking-wider mb-1.5">
+                  ① 初始面向：
+                </label>
+                <select id="select-initial-dir" onchange="handleInitialDirChange()"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-slate-300 font-bold text-sm text-slate-800 focus:border-sky-500 focus:outline-none disabled:opacity-50">
+                  <option value="current" selected>根據現在面向的方向（延續上次方向）</option>
+                  <option value="0">北 (N)</option>
+                  <option value="1">東北 (NE)</option>
+                  <option value="2">東 (E)</option>
+                  <option value="3">東南 (SE)</option>
+                  <option value="4">南 (S)</option>
+                  <option value="5">西南 (SW)</option>
+                  <option value="6">西 (W)</option>
+                  <option value="7">西北 (NW)</option>
+                </select>
+                <p class="text-[11px] text-sky-700 font-bold mt-1">
+                  目前小明面向：<span id="current-facing-indicator" class="underline">北方</span>
+                </p>
+              </div>
+
+              <!-- ② 轉向方向 -->
+              <div>
+                <span class="block text-xs font-black text-slate-600 tracking-wider mb-1.5">
+                  ② 轉向方向：
+                </span>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="btn-turn-left" type="button" onclick="setTurnSide('left')"
+                    class="turn-ctrl-btn py-2.5 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1 bg-blue-600 text-white border-blue-600 shadow-sm disabled:opacity-50">
+                    <span>↺</span> 向左轉（逆時針）
+                  </button>
+                  <button id="btn-turn-right" type="button" onclick="setTurnSide('right')"
+                    class="turn-ctrl-btn py-2.5 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1 bg-white text-slate-700 border-slate-300 hover:bg-slate-100 disabled:opacity-50">
+                    <span>↻</span> 向右轉（順時針）
+                  </button>
+                </div>
+              </div>
+
+              <!-- ③ 轉多少個直角（僅提供 1 至 4 個直角） -->
+              <div>
+                <span class="block text-xs font-black text-slate-600 tracking-wider mb-1.5">
+                  ③ 轉多少個直角：
+                </span>
+                <div class="grid grid-cols-2 gap-2" id="right-angle-buttons">
+                  <button type="button" onclick="setTurnQuarters(1)" data-q="1"
+                    class="q-btn turn-ctrl-btn py-2.5 px-3 rounded-xl font-bold text-sm border-2 bg-amber-500 text-white border-amber-500 shadow-sm disabled:opacity-50">
+                    1 個直角
+                  </button>
+                  <button type="button" onclick="setTurnQuarters(2)" data-q="2"
+                    class="q-btn turn-ctrl-btn py-2.5 px-3 rounded-xl font-bold text-sm border-2 bg-white text-slate-700 border-slate-300 hover:bg-slate-100 disabled:opacity-50">
+                    2 個直角
+                  </button>
+                  <button type="button" onclick="setTurnQuarters(3)" data-q="3"
+                    class="q-btn turn-ctrl-btn py-2.5 px-3 rounded-xl font-bold text-sm border-2 bg-white text-slate-700 border-slate-300 hover:bg-slate-100 disabled:opacity-50">
+                    3 個直角
+                  </button>
+                  <button type="button" onclick="setTurnQuarters(4)" data-q="4"
+                    class="q-btn turn-ctrl-btn py-2.5 px-3 rounded-xl font-bold text-sm border-2 bg-white text-slate-700 border-slate-300 hover:bg-slate-100 disabled:opacity-50">
+                    4 個直角
+                  </button>
+                </div>
+              </div>
+
+              <!-- ④ 執行轉向與重置面向北方按鈕 -->
+              <div class="flex gap-2 pt-1">
+                <button id="btn-execute-turn" type="button" onclick="executeCharacterTurn()"
+                  class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black text-base shadow-md active:scale-95 transition flex items-center justify-center gap-2">
+                  <span>▶️</span> 執行轉向
+                </button>
+                <button id="btn-reset-turn" type="button" onclick="resetCharacterTurn()"
+                  class="py-3 px-3.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs sm:text-sm transition whitespace-nowrap">
+                  重置面向北方
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 下方大型結果框 -->
+          <div class="bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 bg-amber-500 text-white text-xs font-black rounded-md">方向結論</span>
+              <span id="turn-status-badge" class="text-xs font-bold text-amber-800">👀 預覽設定（按「執行轉向」觀看逐個直角轉動示範）</span>
+            </div>
+            <p id="teaching-sentence" class="text-lg sm:text-xl font-black text-slate-800 leading-relaxed">
+              小明原本面向 <span class="px-2 py-0.5 bg-sky-100 text-sky-800 rounded-lg">北</span> 方，他向 <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-lg">左</span> 轉了 <span class="px-2 py-0.5 bg-amber-200 text-amber-900 rounded-lg">1</span> 個直角，現在面向 <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-lg">西</span> 方，背向 <span class="px-2 py-0.5 bg-purple-100 text-purple-800 rounded-lg">東</span> 方。
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- 模式二：考考你（5個練習版本 + 隨機北字方向標 + 視覺化解析） -->
+    <!-- ========================================================== -->
+    <section id="section-quiz" class="hidden space-y-6">
+
+      <!-- 5 個測驗版本按鈕列 -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-sky-100 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 bg-indigo-100 text-indigo-800 font-black text-xs rounded-full">選擇測驗版本</span>
+            <span class="text-xs sm:text-sm text-slate-600 font-bold">切換版本即從第 1 題、0 分重新開始</span>
+          </div>
+          <span class="text-xs font-bold text-slate-400">每次固定 10 題，每題 10 分，滿分 100 分</span>
+        </div>
+
+        <div id="quiz-version-tabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+          <button type="button" onclick="selectQuizVersion('type1')" data-ver="type1"
+            class="ver-btn p-2.5 sm:p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between bg-white border-slate-200 hover:border-sky-400">
+            <span class="text-[11px] font-black text-sky-600">版本一</span>
+            <span class="text-xs sm:text-sm font-black text-slate-800 mt-0.5">題型 1 專練（【地方A】的？方是【地方B】）</span>
+          </button>
+          <button type="button" onclick="selectQuizVersion('type2')" data-ver="type2"
+            class="ver-btn p-2.5 sm:p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between bg-white border-slate-200 hover:border-sky-400">
+            <span class="text-[11px] font-black text-sky-600">版本二</span>
+            <span class="text-xs sm:text-sm font-black text-slate-800 mt-0.5">題型 2 專練（【地方A】在【地方B】的？方）</span>
+          </button>
+          <button type="button" onclick="selectQuizVersion('type3')" data-ver="type3"
+            class="ver-btn p-2.5 sm:p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between bg-white border-slate-200 hover:border-sky-400">
+            <span class="text-[11px] font-black text-sky-600">版本三</span>
+            <span class="text-xs sm:text-sm font-black text-slate-800 mt-0.5">題型 3 路線圖專練</span>
+          </button>
+          <button type="button" onclick="selectQuizVersion('type4')" data-ver="type4"
+            class="ver-btn p-2.5 sm:p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between bg-white border-slate-200 hover:border-sky-400">
+            <span class="text-[11px] font-black text-sky-600">版本四</span>
+            <span class="text-xs sm:text-sm font-black text-slate-800 mt-0.5">題型 4 人物轉向專練</span>
+          </button>
+          <button type="button" onclick="selectQuizVersion('mixed')" data-ver="mixed"
+            class="ver-btn sm:col-span-2 lg:col-span-1 p-2.5 sm:p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between bg-sky-600 border-sky-600 text-white shadow-sm">
+            <span class="text-[11px] font-black text-sky-100">版本五</span>
+            <span class="text-xs sm:text-sm font-black mt-0.5">綜合挑戰（混合四款題型）</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 測驗進行中主畫面 -->
+      <div id="quiz-active-view" class="space-y-6">
+        <!-- 頂部狀態列：題號、進度條、目前得分 -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-sky-100 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3 sm:gap-5">
+              <div class="bg-indigo-50 border border-indigo-200 px-4 py-2 rounded-2xl">
+                <span class="text-xs font-bold text-indigo-600 block">測驗進度</span>
+                <span id="quiz-progress-text" class="text-lg sm:text-xl font-black text-indigo-900">第 1 / 10 題</span>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 px-4 py-2 rounded-2xl">
+                <span class="text-xs font-bold text-amber-600 block">目前得分</span>
+                <span id="quiz-score-text" class="text-lg sm:text-xl font-black text-amber-800">0 / 100 分</span>
+              </div>
+            </div>
+
+            <div id="quiz-top-tip" class="text-xs sm:text-sm font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <span>🧭</span> 每題「北」方向皆隨機旋轉，請先觀察右上角十字尖嘴「北」字！
+            </div>
+          </div>
+
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-600 rounded-full transition-all duration-300" style="width: 10%;"></div>
+          </div>
+        </div>
+
+        <!-- 練習主內容網格 -->
+        <div id="quiz-main-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- 左側（6欄）：陽光社區平面圖（題型 1、2、3 顯示；題型 4 隱藏） -->
+          <div id="quiz-map-column" class="lg:col-span-6 bg-white rounded-3xl p-5 shadow-md border border-sky-100">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div>
+                <h3 class="text-lg font-black text-slate-800">🏘️ 陽光社區平面圖</h3>
+                <p class="text-xs text-slate-500 font-medium">先看右上角「北」字尖嘴方向，再推算其他方向</p>
+              </div>
+
+              <!-- 隨機「北」方十字尖嘴方向標誌（社區平面圖右上角專用） -->
+              <div class="shrink-0 bg-rose-50/90 border-2 border-rose-200 rounded-2xl p-1.5 shadow-sm flex flex-col items-center">
+                <svg id="map-north-cross-svg" viewBox="0 0 110 110" class="w-20 h-20 sm:w-24 sm:h-24 select-none"></svg>
+              </div>
+            </div>
+
+            <!-- 3x3 九宮格地圖容器（附清晰街道連線背景） -->
+            <div class="relative w-full aspect-square max-w-[440px] mx-auto bg-emerald-50/80 rounded-2xl p-2.5 sm:p-3.5 border-2 border-emerald-200">
+              <!-- 街道網格底線 SVG -->
+              <svg viewBox="0 0 300 300" class="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-45">
+                <g stroke="#94a3b8" stroke-width="6" stroke-linecap="round">
+                  <line x1="50" y1="50" x2="250" y2="50" />
+                  <line x1="50" y1="150" x2="250" y2="150" />
+                  <line x1="50" y1="250" x2="250" y2="250" />
+                  <line x1="50" y1="50" x2="50" y2="250" />
+                  <line x1="150" y1="50" x2="150" y2="250" />
+                  <line x1="250" y1="50" x2="250" y2="250" />
+                </g>
+                <g stroke="#ffffff" stroke-width="2" stroke-dasharray="5 5">
+                  <line x1="50" y1="50" x2="250" y2="50" />
+                  <line x1="50" y1="150" x2="250" y2="150" />
+                  <line x1="50" y1="250" x2="250" y2="250" />
+                  <line x1="50" y1="50" x2="50" y2="250" />
+                  <line x1="150" y1="50" x2="150" y2="250" />
+                  <line x1="250" y1="50" x2="250" y2="250" />
+                </g>
+              </svg>
+
+              <div id="community-grid" class="grid grid-cols-3 grid-rows-3 gap-2 sm:gap-3 w-full h-full relative z-10">
+                <!-- 動態填入 9 個地標 -->
+              </div>
+
+              <!-- 作答後的地圖視覺化解釋疊加層 -->
+              <svg id="map-overlay-svg" viewBox="0 0 300 300" class="absolute inset-0 w-full h-full pointer-events-none z-20">
+                <defs>
+                  <marker id="arrowhead-primary" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                    <polygon points="0 0, 8 4, 0 8" fill="#e11d48" />
+                  </marker>
+                  <marker id="arrowhead-secondary" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                    <polygon points="0 0, 8 4, 0 8" fill="#2563eb" />
+                  </marker>
+                </defs>
+                <g id="map-arrows-group"></g>
+                <g id="map-placed-compass-group"></g>
+              </svg>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs font-bold text-slate-500">
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> 方向標擺放處（參照地方）</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> 著色目標地方</span>
+            </div>
+          </div>
+
+          <!-- 右側（題目與選項區） -->
+          <div id="quiz-question-column" class="lg:col-span-6 space-y-5">
+
+            <!-- 題目卡片 -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-sky-100 space-y-5">
+              <div class="flex items-center justify-between">
+                <span id="question-type-badge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 font-black text-xs">
+                  題型 1
+                </span>
+                <span id="question-number-label" class="text-xs font-bold text-slate-400">第 1 題 / 共 10 題</span>
+              </div>
+
+              <!-- 題目文字（純中文方向，無英文縮寫） -->
+              <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200">
+                <p id="question-text" class="text-lg sm:text-xl font-black text-slate-800 leading-relaxed">
+                  題目載入中...
+                </p>
+              </div>
+
+              <!-- 題型 4 專用：作答前完全隱藏；選擇答案後立即顯示人物正上方俯視圖（直接假設上方就是「北」）並播放逐個直角停頓 0.3 秒的轉向動畫 -->
+              <div id="quiz-character-reveal-box" class="hidden bg-gradient-to-b from-sky-50 to-emerald-50 rounded-2xl p-4 border-2 border-sky-200 flex-col items-center space-y-2.5 beacon-pop">
+                <div class="w-full flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-black text-sky-800 flex items-center gap-1">
+                    <span>🧭</span> 人物轉向過程演示（正上方為「北」）
+                  </span>
+                  <span id="quiz-char-anim-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                    準備轉動…
+                  </span>
+                </div>
+
+                <div class="w-full max-w-[260px] aspect-square bg-white rounded-2xl border border-sky-200 p-1.5 shadow-inner">
+                  <svg id="quiz-topdown-svg" viewBox="0 0 260 260" class="w-full h-full">
+                    <circle cx="130" cy="130" r="102" fill="#f8fafc" stroke="#bae6fd" stroke-width="2" />
+                    <g stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4">
+                      <line x1="130" y1="28" x2="130" y2="232" />
+                      <line x1="28" y1="130" x2="232" y2="130" />
+                      <line x1="56" y1="56" x2="204" y2="204" />
+                      <line x1="204" y1="56" x2="56" y2="204" />
+                    </g>
+
+                    <!-- 外圍八個純中文方向標籤（正上方固定為「北」） -->
+                    <g id="quiz-topdown-labels-layer"></g>
+
+                    <!-- 小明俯視圖 -->
+                    <g id="quiz-xiaoming-group" class="quiz-character-group">
+                      <polygon points="130,36 96,130 164,130" fill="#fef08a" opacity="0.88" />
+                      <polygon points="130,31 122,46 138,46" fill="#ea580c" />
+                      <rect x="96" y="95" width="12" height="28" rx="6" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.5" />
+                      <text x="88" y="112" text-anchor="end" font-size="10" font-weight="900" fill="#1d4ed8">左</text>
+                      <rect x="152" y="95" width="12" height="28" rx="6" fill="#ef4444" stroke="#b91c1c" stroke-width="1.5" />
+                      <text x="172" y="112" text-anchor="start" font-size="10" font-weight="900" fill="#b91c1c">右</text>
+                      <ellipse cx="130" cy="132" rx="33" ry="18" fill="#38bdf8" stroke="#0284c7" stroke-width="2" />
+                      <circle cx="130" cy="128" r="19" fill="#1e293b" />
+                      <circle cx="124" cy="114" r="2.2" fill="#ffffff" />
+                      <circle cx="136" cy="114" r="2.2" fill="#ffffff" />
+                      <text x="130" y="135" text-anchor="middle" font-size="9.5" font-weight="900" fill="#ffffff">小明</text>
+                    </g>
+                  </svg>
+                </div>
+                <p class="text-[11px] text-slate-600 font-bold">💡 藍色袖子為「左」，紅色袖子為「右」，黃色光束為面向方向</p>
+              </div>
+
+              <!-- 4 選 1 大按鈕 -->
+              <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- 動態生成 -->
+              </div>
+            </div>
+
+            <!-- 即時回饋與解題原因卡片 -->
+            <div id="feedback-card" class="hidden rounded-3xl p-5 sm:p-6 shadow-md border-2 transition-all space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <span id="feedback-icon" class="text-3xl">🎉</span>
+                  <h4 id="feedback-title" class="text-xl font-black">答對了！</h4>
+                </div>
+                <button id="btn-next-question" type="button" onclick="handleNextStep()"
+                  class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm shadow-md active:scale-95 transition flex items-center gap-1.5">
+                  <span id="next-btn-label">下一題</span> <span>➡️</span>
+                </button>
+              </div>
+
+              <div class="bg-white/95 rounded-2xl p-4 border border-slate-200 space-y-1.5">
+                <div class="text-xs font-black text-indigo-600">💡 解題原因：</div>
+                <p id="feedback-explanation" class="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+                  解析內容...
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================== -->
+      <!-- 10 題完成成績結算與錯題分析報告頁面（含每道錯題社區圖位置快照） -->
+      <!-- ========================================================== -->
+      <div id="quiz-summary-view" class="hidden max-w-4xl mx-auto space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-sky-200 text-center space-y-4">
+          <div id="summary-trophy" class="text-6xl">🏆</div>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-800">測驗成績報告</h2>
+          <p id="summary-comment" class="text-base sm:text-lg text-slate-600 font-medium max-w-2xl mx-auto">
+            太棒了！你完成了全部 10 題八個方向挑戰！
+          </p>
+
+          <div class="inline-block bg-gradient-to-r from-amber-100 to-yellow-100 border-2 border-amber-300 px-8 py-4 rounded-3xl my-2">
+            <div class="text-sm font-bold text-amber-800">你的總得分</div>
+            <div class="text-4xl sm:text-5xl font-black text-amber-600 mt-1">
+              <span id="summary-final-score">0</span> <span class="text-2xl text-amber-800">/ 100 分</span>
+            </div>
+            <div class="text-xs font-bold text-amber-700 mt-1">
+              共 10 題，答對 <span id="summary-correct-count">0</span> 題，答錯 <span id="summary-wrong-count">0</span> 題
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+            <button type="button" onclick="startNewQuizSession()"
+              class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-black text-base sm:text-lg shadow-lg active:scale-95 transition inline-flex items-center gap-2">
+              <span>🔄</span> 再玩一次
+            </button>
+            <button type="button" onclick="selectQuizVersion('mixed')"
+              class="px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base sm:text-lg shadow-sm active:scale-95 transition inline-flex items-center gap-2">
+              <span>🎯</span> 切換綜合挑戰版本
+            </button>
+          </div>
+        </div>
+
+        <!-- 錯題分析清單 -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
+              <span>📋</span> 錯題分析與位置圖示
+            </h3>
+            <span id="wrong-list-badge" class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-black">
+              共 0 題錯題
+            </span>
+          </div>
+
+          <div id="wrong-answers-container" class="space-y-5">
+            <!-- 動態渲染錯題卡片（包含該題當時的社區平面圖位置快照或人物轉向圖示） -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. Web Audio API 音效與背景音樂合成引擎（無需外部音檔）
+    // =========================================================================
+    let audioCtx = null;
+    let isBgmEnabled = false;
+    let isSfxEnabled = true;
+    let bgmInterval = null;
+    let bgmStep = 0;
+
+    // 輕快柔和的校園鋼琴／木琴循環旋律（C大調五聲音階，頻率 Hz）
+    const BGM_MELODY = [
+      523.25, 659.25, 783.99, 659.25,
+      587.33, 659.25, 523.25, 392.00,
+      440.00, 523.25, 659.25, 587.33,
+      523.25, 0,      523.25, 0
+    ];
+
+    function ensureAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    // 用戶首次點擊頁面或按鈕時自動啟動背景音樂
+    function handleFirstUserInteraction() {
+      ensureAudioContext();
+      if (!isBgmEnabled) {
+        setBgmState(true, false);
+      }
+    }
+
+    document.addEventListener('pointerdown', handleFirstUserInteraction, { once: true });
+
+    function setBgmState(enabled, withClickSfx = true) {
+      ensureAudioContext();
+      isBgmEnabled = enabled;
+      const btn = document.getElementById('btn-toggle-bgm');
+      const icon = document.getElementById('bgm-icon');
+      const status = document.getElementById('bgm-status');
+
+      if (isBgmEnabled) {
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-sky-500 text-white shadow-sm hover:bg-sky-600';
+        icon.textContent = '🎵';
+        status.textContent = '開';
+        startBgmLoop();
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-slate-600 shadow-sm hover:bg-sky-50';
+        icon.textContent = '🔇';
+        status.textContent = '關';
+        stopBgmLoop();
+      }
+      if (withClickSfx) {
+        playSfx('click');
+      }
+    }
+
+    function toggleBgm() {
+      setBgmState(!isBgmEnabled, true);
+    }
+
+    function toggleSfx() {
+      ensureAudioContext();
+      isSfxEnabled = !isSfxEnabled;
+      const btn = document.getElementById('btn-toggle-sfx');
+      const icon = document.getElementById('sfx-icon');
+      const status = document.getElementById('sfx-status');
+
+      if (isSfxEnabled) {
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-emerald-500 text-white shadow-sm hover:bg-emerald-600';
+        icon.textContent = '🔊';
+        status.textContent = '開';
+        playSfx('click');
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-slate-600 shadow-sm hover:bg-slate-50';
+        icon.textContent = '🔈';
+        status.textContent = '關';
+      }
+    }
+
+    function startBgmLoop() {
+      stopBgmLoop();
+      bgmStep = 0;
+      bgmInterval = setInterval(() => {
+        if (!isBgmEnabled || !audioCtx) return;
+        const freq = BGM_MELODY[bgmStep % BGM_MELODY.length];
+        bgmStep++;
+        if (freq > 0) {
+          playTone(freq, 0.34, 'sine', 0.045);
+        }
+      }, 420);
+    }
+
+    function stopBgmLoop() {
+      if (bgmInterval !== null) {
+        clearInterval(bgmInterval);
+        bgmInterval = null;
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.12, delay = 0) {
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playSfx(type) {
+      if (!isSfxEnabled) return;
+      ensureAudioContext();
+      if (!audioCtx) return;
+
+      if (type === 'click') {
+        playTone(680, 0.08, 'triangle', 0.1);
+      } else if (type === 'turn') {
+        playTone(540, 0.07, 'triangle', 0.14, 0);
+        playTone(760, 0.14, 'sine', 0.12, 0.07);
+      } else if (type === 'correct') {
+        playTone(587.33, 0.14, 'sine', 0.16, 0);
+        playTone(880.00, 0.32, 'sine', 0.18, 0.12);
+      } else if (type === 'wrong') {
+        playTone(260, 0.18, 'triangle', 0.15, 0);
+        playTone(210, 0.28, 'triangle', 0.15, 0.16);
+      } else if (type === 'fanfare') {
+        playTone(523.25, 0.15, 'triangle', 0.16, 0);
+        playTone(659.25, 0.15, 'triangle', 0.16, 0.12);
+        playTone(783.99, 0.15, 'triangle', 0.16, 0.24);
+        playTone(1046.50, 0.45, 'triangle', 0.2, 0.36);
+      }
+    }
+
+    // =========================================================================
+    // 2. 核心資料定義（嚴格遵循香港小學數學課程指引：無角度、無「基準方向」字眼）
+    // =========================================================================
+    const DIRECTIONS = [
+      { index: 0, zh: '北',   abbr: 'N',  en: 'North',     desc: '與「南」相對，順時針轉 1 個直角是「東」，逆時針轉 1 個直角是「西」' },
+      { index: 1, zh: '東北', abbr: 'NE', en: 'Northeast', desc: '介乎「北」與「東」之間，與「西南」相對' },
+      { index: 2, zh: '東',   abbr: 'E',  en: 'East',      desc: '與「西」相對，從「北」順時針轉 1 個直角就是「東」' },
+      { index: 3, zh: '東南', abbr: 'SE', en: 'Southeast', desc: '介乎「東」與「南」之間，與「西北」相對' },
+      { index: 4, zh: '南',   abbr: 'S',  en: 'South',     desc: '與「北」相對，從「北」轉 2 個直角就是「南」' },
+      { index: 5, zh: '西南', abbr: 'SW', en: 'Southwest', desc: '介乎「南」與「西」之間，與「東北」相對' },
+      { index: 6, zh: '西',   abbr: 'W',  en: 'West',      desc: '與「東」相對，從「北」逆時針轉 1 個直角就是「西」' },
+      { index: 7, zh: '西北', abbr: 'NW', en: 'Northwest', desc: '介乎「北」與「西」之間，與「東南」相對' }
+    ];
+
+    const SLOT_NAMES = ['正上方', '右上方', '正右方', '右下方', '正下方', '左下方', '正左方', '左上方'];
+
+    const SCREEN_SLOT_VECTORS = [
+      { dx: 0,  dy: -1 },
+      { dx: 1,  dy: -1 },
+      { dx: 1,  dy: 0  },
+      { dx: 1,  dy: 1  },
+      { dx: 0,  dy: 1  },
+      { dx: -1, dy: 1  },
+      { dx: -1, dy: 0  },
+      { dx: -1, dy: -1 }
+    ];
+
+    const LANDMARK_POOL = [
+      { id: 'school',   name: '學校',     icon: '🏫' },
+      { id: 'library',  name: '圖書館',   icon: '📚' },
+      { id: 'park',     name: '公園',     icon: '🌳' },
+      { id: 'mtr',      name: '港鐵站',   icon: '🚇' },
+      { id: 'pool',     name: '游泳池',   icon: '🏊' },
+      { id: 'post',     name: '郵局',     icon: '📮' },
+      { id: 'market',   name: '超級市場', icon: '🛒' },
+      { id: 'bus',      name: '巴士站',   icon: '🚌' },
+      { id: 'hospital', name: '醫院',     icon: '🏥' }
+    ];
+
+    function zhDirWord(dirObj) {
+      return `${dirObj.zh}方`;
+    }
+
+    function getScreenAngleWithOffset(dirIndex, offsetSlot) {
+      return ((dirIndex + offsetSlot) % 8) * 45;
+    }
+
+    function getEffectiveScreenAngle(dirIndex) {
+      return getScreenAngleWithOffset(dirIndex, northSlotOffset);
+    }
+
+    // =========================================================================
+    // 3. 全域狀態變數
+    // =========================================================================
+    let currentMode = 'explore'; // 'explore' | 'quiz'
+
+    // 探索模式狀態
+    let revealedDirections = new Set([0]); // 預設只顯示「北 (N)」
+    let northSlotOffset = 0;               // 0 = 正上方
+    let selectedCompassIndex = 0;
+
+    // 探索模式：人物俯視狀態
+    let charCurrentIndex = 0;
+    let charVisualAngle = 0;
+    let turnSide = 'left';
+    let turnQuarters = 1;
+    let isTurningAnimation = false;
+    let turnAnimationRunId = 0;
+    let activeTurnTimeout = null;
+
+    // 考考你模式狀態
+    const TOTAL_QUESTIONS = 10;
+    let selectedQuizVersion = 'mixed';
+    let gridLandmarks = [];
+    let quizQuestionIndex = 0;
+    let quizScore = 0;
+    let quizHistory = [];
+    let currentQuestion = null;
+    let hasAnsweredCurrent = false;
+    let quizNorthSlotOffset = 0;
+
+    // 考考你題型 4 人物轉向動畫管理
+    let quizTurnRunId = 0;
+    let quizTurnTimeout = null;
+
+    // =========================================================================
+    // 4. 模式切換邏輯（未完成 10 題時切換模式，分數與進度自動重置為 0 分、第 1 / 10 題）
+    // =========================================================================
+    function switchMode(mode) {
+      playSfx('click');
+      currentMode = mode;
+      const exploreSec = document.getElementById('section-explore');
+      const quizSec = document.getElementById('section-quiz');
+      const btnExplore = document.getElementById('btn-mode-explore');
+      const btnQuiz = document.getElementById('btn-mode-quiz');
+
+      if (mode === 'explore') {
+        cancelQuizTurnAnimation();
+        exploreSec.classList.remove('hidden');
+        quizSec.classList.add('hidden');
+        btnExplore.className = 'flex-1 sm:flex-initial px-5 sm:px-6 py-2 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-sky-600 text-white shadow-md';
+        btnQuiz.className = 'flex-1 sm:flex-initial px-5 sm:px-6 py-2 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+
+        // 切換至探索模式時，測驗分數與進度立即重置為 0 分、第 1 / 10 題
+        quizQuestionIndex = 0;
+        quizScore = 0;
+        quizHistory = [];
+        currentQuestion = null;
+        hasAnsweredCurrent = false;
+        updateQuizHeader();
+      } else {
+        cancelTurnAnimation();
+        cancelQuizTurnAnimation();
+
+        exploreSec.classList.add('hidden');
+        quizSec.classList.remove('hidden');
+        btnQuiz.className = 'flex-1 sm:flex-initial px-5 sm:px-6 py-2 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-sky-600 text-white shadow-md';
+        btnExplore.className = 'flex-1 sm:flex-initial px-5 sm:px-6 py-2 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+
+        updateVersionTabsUI();
+        startNewQuizSession();
+      }
+    }
+
+    // =========================================================================
+    // 5. 模式一：探索模式（認識八個方向 + 人物轉向演示）
+    // =========================================================================
+    function renderExploreCompass() {
+      const layer = document.getElementById('compass-nodes-layer');
+      layer.innerHTML = '';
+
+      const cx = 150, cy = 150, radius = 112;
+
+      const starGroup = document.getElementById('compass-star-group');
+      if (starGroup) {
+        starGroup.style.transform = `rotate(${northSlotOffset * 45}deg)`;
+      }
+
+      // 在羅盤中心繪製醒目十字加尖嘴並寫上「北」字的方向標
+      const centerCrossLayer = document.getElementById('explore-center-north-cross');
+      if (centerCrossLayer) {
+        renderNorthCrossIntoGroup(centerCrossLayer, 150, 150, 24, northSlotOffset, true);
+      }
+
+      const northBadge = document.getElementById('north-position-badge');
+      if (northBadge) {
+        northBadge.textContent = `「北 (N)」在${SLOT_NAMES[northSlotOffset]}`;
+      }
+
+      DIRECTIONS.forEach((dir, idx) => {
+        const screenAngle = getEffectiveScreenAngle(idx);
+        const rad = (screenAngle - 90) * (Math.PI / 180);
+        const x = cx + radius * Math.cos(rad);
+        const y = cy + radius * Math.sin(rad);
+
+        const isRevealed = revealedDirections.has(idx);
+        const isSelected = idx === selectedCompassIndex;
+        const isNorth = idx === 0;
+        const isCardinal = idx % 2 === 0;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'cursor-pointer transition-transform hover:scale-105');
+        g.onclick = () => {
+          playSfx('click');
+          if (!revealedDirections.has(idx)) {
+            revealedDirections.add(idx);
+          }
+          selectedCompassIndex = idx;
+          renderExploreCompass();
+          renderTopDownLabels();
+        };
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', x);
+        circle.setAttribute('cy', y);
+        circle.setAttribute('r', isCardinal ? 26 : 23);
+
+        if (!isRevealed) {
+          circle.setAttribute('fill', '#f1f5f9');
+          circle.setAttribute('stroke', '#94a3b8');
+          circle.setAttribute('stroke-width', '2');
+          circle.setAttribute('stroke-dasharray', '4 3');
+          g.appendChild(circle);
+
+          const textHidden = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          textHidden.setAttribute('x', x);
+          textHidden.setAttribute('y', y + 6);
+          textHidden.setAttribute('text-anchor', 'middle');
+          textHidden.setAttribute('font-size', '17');
+          textHidden.setAttribute('font-weight', '900');
+          textHidden.setAttribute('fill', '#64748b');
+          textHidden.textContent = '？';
+          g.appendChild(textHidden);
+        } else {
+          if (isSelected) {
+            circle.setAttribute('fill', isNorth ? '#e11d48' : '#0284c7');
+            circle.setAttribute('stroke', '#fef08a');
+            circle.setAttribute('stroke-width', '4');
+          } else if (isNorth) {
+            circle.setAttribute('fill', '#ffe4e6');
+            circle.setAttribute('stroke', '#e11d48');
+            circle.setAttribute('stroke-width', '2.5');
+          } else {
+            circle.setAttribute('fill', '#ffffff');
+            circle.setAttribute('stroke', isCardinal ? '#38bdf8' : '#94a3b8');
+            circle.setAttribute('stroke-width', '2');
+          }
+          g.appendChild(circle);
+
+          const textZh = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          textZh.setAttribute('x', x);
+          textZh.setAttribute('y', y - 2);
+          textZh.setAttribute('text-anchor', 'middle');
+          textZh.setAttribute('font-size', isCardinal ? '15' : '13');
+          textZh.setAttribute('font-weight', '900');
+          textZh.setAttribute('fill', isSelected ? '#ffffff' : (isNorth ? '#be123c' : '#1e293b'));
+          textZh.textContent = dir.zh;
+          g.appendChild(textZh);
+
+          const textAbbr = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          textAbbr.setAttribute('x', x);
+          textAbbr.setAttribute('y', y + 13);
+          textAbbr.setAttribute('text-anchor', 'middle');
+          textAbbr.setAttribute('font-size', '11');
+          textAbbr.setAttribute('font-weight', '800');
+          textAbbr.setAttribute('fill', isSelected ? '#fde047' : (isNorth ? '#e11d48' : '#0284c7'));
+          textAbbr.textContent = dir.abbr;
+          g.appendChild(textAbbr);
+        }
+
+        layer.appendChild(g);
+      });
+
+      const activeDir = DIRECTIONS[selectedCompassIndex];
+      document.getElementById('detail-zh').textContent = activeDir.zh;
+      document.getElementById('detail-abbr').textContent = activeDir.abbr;
+      document.getElementById('detail-en').textContent = activeDir.en;
+      document.getElementById('detail-desc').textContent = activeDir.desc;
+    }
+
+    function revealThreeDirections() {
+      playSfx('click');
+      revealedDirections.add(2); // 東 (E)
+      revealedDirections.add(4); // 南 (S)
+      revealedDirections.add(6); // 西 (W)
+      renderExploreCompass();
+      renderTopDownLabels();
+    }
+
+    function revealAllDirections() {
+      playSfx('click');
+      DIRECTIONS.forEach(d => revealedDirections.add(d.index));
+      renderExploreCompass();
+      renderTopDownLabels();
+    }
+
+    function resetOnlyNorthVisible() {
+      playSfx('click');
+      revealedDirections = new Set([0]);
+      selectedCompassIndex = 0;
+      renderExploreCompass();
+      renderTopDownLabels();
+    }
+
+    function randomizeNorthSlot() {
+      if (isTurningAnimation) return;
+      playSfx('click');
+      let nextSlot = northSlotOffset;
+      while (nextSlot === northSlotOffset) {
+        nextSlot = Math.floor(Math.random() * 8);
+      }
+      northSlotOffset = nextSlot;
+      syncCharacterToCurrentCompassOffset();
+      renderExploreCompass();
+      renderTopDownLabels();
+    }
+
+    function resetNorthToTop() {
+      if (isTurningAnimation) return;
+      playSfx('click');
+      northSlotOffset = 0;
+      syncCharacterToCurrentCompassOffset();
+      renderExploreCompass();
+      renderTopDownLabels();
+    }
+
+    function syncCharacterToCurrentCompassOffset() {
+      document.getElementById('turn-arc-layer').innerHTML = '';
+      charVisualAngle = getEffectiveScreenAngle(charCurrentIndex);
+      const charEl = document.getElementById('xiaoming-character');
+      charEl.style.transition = 'transform 0.45s ease-out';
+      charEl.style.transform = `rotate(${charVisualAngle}deg)`;
+    }
+
+    function renderTopDownLabels() {
+      const layer = document.getElementById('topdown-labels-layer');
+      layer.innerHTML = '';
+      const cx = 150, cy = 150, r = 135;
+
+      DIRECTIONS.forEach((dir, idx) => {
+        const screenAngle = getEffectiveScreenAngle(idx);
+        const rad = (screenAngle - 90) * (Math.PI / 180);
+        const x = cx + r * Math.cos(rad);
+        const y = cy + r * Math.sin(rad) + 4;
+
+        const isRevealed = revealedDirections.has(idx);
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', x);
+        text.setAttribute('y', y);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', idx === 0 ? '13' : '11');
+        text.setAttribute('font-weight', '900');
+        text.setAttribute('fill', !isRevealed ? '#94a3b8' : (idx === 0 ? '#e11d48' : '#334155'));
+        text.textContent = isRevealed ? `${dir.zh}(${dir.abbr})` : '？';
+        layer.appendChild(text);
+      });
+    }
+
+    function setTurnSide(side) {
+      if (isTurningAnimation) return;
+      playSfx('click');
+      turnSide = side;
+      const btnLeft = document.getElementById('btn-turn-left');
+      const btnRight = document.getElementById('btn-turn-right');
+
+      if (side === 'left') {
+        btnLeft.className = 'turn-ctrl-btn py-2.5 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1 bg-blue-600 text-white border-blue-600 shadow-sm disabled:opacity-50';
+        btnRight.className = 'turn-ctrl-btn py-2.5 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1 bg-white text-slate-700 border-slate-300 hover:bg-slate-100 disabled:opacity-50';
+      } else {
+        btnRight.className = 'turn-ctrl-btn py-2.5 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1 bg-rose-600 text-white border-rose-600 shadow-sm disabled:opacity-50';
+        btnLeft.className = 'turn-ctrl-btn py-2.5 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1 bg-white text-slate-700 border-slate-300 hover:bg-slate-100 disabled:opacity-50';
+      }
+      updatePreviewSentence();
+    }
+
+    function setTurnQuarters(q) {
+      if (isTurningAnimation) return;
+      playSfx('click');
+      turnQuarters = q;
+      document.querySelectorAll('.q-btn').forEach(btn => {
+        const val = parseInt(btn.getAttribute('data-q'), 10);
+        if (val === q) {
+          btn.className = 'q-btn turn-ctrl-btn py-2.5 px-3 rounded-xl font-bold text-sm border-2 bg-amber-500 text-white border-amber-500 shadow-sm disabled:opacity-50';
+        } else {
+          btn.className = 'q-btn turn-ctrl-btn py-2.5 px-3 rounded-xl font-bold text-sm border-2 bg-white text-slate-700 border-slate-300 hover:bg-slate-100 disabled:opacity-50';
+        }
+      });
+      updatePreviewSentence();
+    }
+
+    function handleInitialDirChange() {
+      if (isTurningAnimation) return;
+      playSfx('click');
+      const val = document.getElementById('select-initial-dir').value;
+      if (val !== 'current') {
+        const chosenIdx = parseInt(val, 10);
+        charCurrentIndex = chosenIdx;
+        charVisualAngle = getEffectiveScreenAngle(chosenIdx);
+        document.getElementById('turn-arc-layer').innerHTML = '';
+
+        const charEl = document.getElementById('xiaoming-character');
+        charEl.style.transition = 'transform 0.45s ease-out';
+        charEl.style.transform = `rotate(${charVisualAngle}deg)`;
+        updateCurrentFacingLabel();
+      }
+      updatePreviewSentence();
+    }
+
+    function updateCurrentFacingLabel() {
+      const dir = DIRECTIONS[charCurrentIndex];
+      document.getElementById('current-facing-indicator').textContent = `${zhDirWord(dir)} (${dir.abbr})`;
+    }
+
+    function updatePreviewSentence() {
+      const selectVal = document.getElementById('select-initial-dir').value;
+      const startIndex = selectVal === 'current' ? charCurrentIndex : parseInt(selectVal, 10);
+
+      const steps = turnQuarters * 2 * (turnSide === 'right' ? 1 : -1);
+      const endIndex = (startIndex + steps + 16) % 8;
+      const backIndex = (endIndex + 4) % 8;
+
+      const startDir = DIRECTIONS[startIndex];
+      const endDir = DIRECTIONS[endIndex];
+      const backDir = DIRECTIONS[backIndex];
+      const sideText = turnSide === 'left' ? '左' : '右';
+
+      document.getElementById('turn-status-badge').textContent = '👀 預覽設定（按「執行轉向」觀看逐個直角轉動示範）';
+      document.getElementById('teaching-sentence').innerHTML = `
+        小明原本面向 <span class="px-2 py-0.5 bg-sky-100 text-sky-800 rounded-lg">${startDir.zh}</span> 方，
+        他向 <span class="px-2 py-0.5 ${turnSide === 'left' ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800'} rounded-lg">${sideText}</span> 轉了
+        <span class="px-2 py-0.5 bg-amber-200 text-amber-900 rounded-lg">${turnQuarters}</span> 個直角，
+        現在面向 <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-lg">${endDir.zh}</span> 方，背向 <span class="px-2 py-0.5 bg-purple-100 text-purple-800 rounded-lg">${backDir.zh}</span> 方。
+      `;
+    }
+
+    function setTurnControlsDisabled(disabled) {
+      const btnExec = document.getElementById('btn-execute-turn');
+      const selectEl = document.getElementById('select-initial-dir');
+      const btnRandNorth = document.getElementById('btn-random-north');
+      const btnNorthTop = document.getElementById('btn-north-top');
+      if (btnExec) btnExec.disabled = disabled;
+      if (selectEl) selectEl.disabled = disabled;
+      if (btnRandNorth) btnRandNorth.disabled = disabled;
+      if (btnNorthTop) btnNorthTop.disabled = disabled;
+      document.querySelectorAll('.turn-ctrl-btn').forEach(btn => {
+        btn.disabled = disabled;
+      });
+    }
+
+    function cancelTurnAnimation() {
+      turnAnimationRunId++;
+      if (activeTurnTimeout !== null) {
+        clearTimeout(activeTurnTimeout);
+        activeTurnTimeout = null;
+      }
+      isTurningAnimation = false;
+      setTurnControlsDisabled(false);
+    }
+
+    function sleepMs(ms) {
+      return new Promise(resolve => {
+        activeTurnTimeout = setTimeout(() => {
+          activeTurnTimeout = null;
+          resolve();
+        }, ms);
+      });
+    }
+
+    // 探索模式分段轉向動畫：每轉動 1 個直角（約 0.4 秒平滑旋轉 + 轉向滴答音效），停頓 0.3 秒並顯示觀察提示
+    async function executeCharacterTurn() {
+      if (isTurningAnimation) return;
+
+      const runId = ++turnAnimationRunId;
+      isTurningAnimation = true;
+      setTurnControlsDisabled(true);
+
+      const selectEl = document.getElementById('select-initial-dir');
+      const selectVal = selectEl.value;
+      const charEl = document.getElementById('xiaoming-character');
+
+      let startIndex;
+      let startAngle;
+
+      if (selectVal === 'current') {
+        startIndex = charCurrentIndex;
+        startAngle = charVisualAngle;
+      } else {
+        startIndex = parseInt(selectVal, 10);
+        startAngle = getEffectiveScreenAngle(startIndex);
+        charEl.style.transition = 'none';
+        charEl.style.transform = `rotate(${startAngle}deg)`;
+        void charEl.offsetWidth;
+      }
+
+      const sideSign = turnSide === 'right' ? 1 : -1;
+      const sideText = turnSide === 'left' ? '左' : '右';
+      const totalQuarters = turnQuarters;
+      const totalDeltaDeg = totalQuarters * 90 * sideSign;
+
+      drawTurnArc(getEffectiveScreenAngle(startIndex), totalDeltaDeg);
+
+      let runningIndex = startIndex;
+      let runningAngle = startAngle;
+
+      for (let step = 1; step <= totalQuarters; step++) {
+        if (runId !== turnAnimationRunId) return;
+
+        playSfx('turn');
+
+        runningAngle += 90 * sideSign;
+        runningIndex = (runningIndex + 2 * sideSign + 16) % 8;
+
+        charCurrentIndex = runningIndex;
+        charVisualAngle = runningAngle;
+        updateCurrentFacingLabel();
+
+        const stepFacingDir = DIRECTIONS[runningIndex];
+
+        document.getElementById('turn-status-badge').textContent =
+          `🔄 正在轉動（第 ${step} / ${totalQuarters} 個直角）：轉向「${stepFacingDir.zh}」方`;
+        document.getElementById('teaching-sentence').innerHTML = `
+          小明原本面向 <span class="px-2 py-0.5 bg-sky-100 text-sky-800 rounded-lg">${DIRECTIONS[startIndex].zh}</span> 方，
+          正在向 <span class="px-2 py-0.5 ${turnSide === 'left' ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800'} rounded-lg">${sideText}</span> 轉第
+          <span class="px-2 py-0.5 bg-amber-200 text-amber-900 rounded-lg">${step} / ${totalQuarters}</span> 個直角，
+          目前面向 <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-lg">${stepFacingDir.zh}</span> 方……
+        `;
+
+        charEl.style.transition = 'transform 0.4s cubic-bezier(0.25, 1, 0.5, 1)';
+        charEl.style.transform = `rotate(${runningAngle}deg)`;
+
+        await sleepMs(410);
+        if (runId !== turnAnimationRunId) return;
+
+        // 每轉 1 個直角後強制停頓 0.3 秒（300ms）讓學生觀察新方向
+        if (step < totalQuarters) {
+          document.getElementById('turn-status-badge').textContent =
+            `⏸️ 停頓觀察：已轉 ${step} 個直角，現在面向「${stepFacingDir.zh}」方`;
+          await sleepMs(300);
+          if (runId !== turnAnimationRunId) return;
+        }
+      }
+
+      const startDir = DIRECTIONS[startIndex];
+      const endDir = DIRECTIONS[runningIndex];
+      const backDir = DIRECTIONS[(runningIndex + 4) % 8];
+
+      document.getElementById('turn-status-badge').textContent = '✅ 已完成全部轉向演示';
+      document.getElementById('teaching-sentence').innerHTML = `
+        小明原本面向 <span class="px-2 py-0.5 bg-sky-100 text-sky-800 rounded-lg">${startDir.zh}</span> 方，
+        他向 <span class="px-2 py-0.5 ${turnSide === 'left' ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800'} rounded-lg">${sideText}</span> 轉了
+        <span class="px-2 py-0.5 bg-amber-200 text-amber-900 rounded-lg">${totalQuarters}</span> 個直角，
+        現在面向 <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-lg">${endDir.zh}</span> 方，背向 <span class="px-2 py-0.5 bg-purple-100 text-purple-800 rounded-lg">${backDir.zh}</span> 方。
+      `;
+
+      selectEl.value = 'current';
+      isTurningAnimation = false;
+      setTurnControlsDisabled(false);
+    }
+
+    function resetCharacterTurn() {
+      cancelTurnAnimation();
+      playSfx('click');
+      document.getElementById('select-initial-dir').value = 'current';
+      charCurrentIndex = 0;
+      charVisualAngle = getEffectiveScreenAngle(0);
+      document.getElementById('turn-arc-layer').innerHTML = '';
+
+      const charEl = document.getElementById('xiaoming-character');
+      charEl.style.transition = 'transform 0.45s ease-out';
+      charEl.style.transform = `rotate(${charVisualAngle}deg)`;
+
+      updateCurrentFacingLabel();
+      updatePreviewSentence();
+    }
+
+    function drawTurnArc(startDeg, deltaDeg) {
+      const arcLayer = document.getElementById('turn-arc-layer');
+      arcLayer.innerHTML = '';
+
+      const cx = 150, cy = 150, r = 92;
+      const color = turnSide === 'right' ? '#e11d48' : '#2563eb';
+
+      if (Math.abs(deltaDeg) >= 360) {
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', cx);
+        circle.setAttribute('cy', cy);
+        circle.setAttribute('r', r);
+        circle.setAttribute('fill', 'none');
+        circle.setAttribute('stroke', color);
+        circle.setAttribute('stroke-width', '5');
+        circle.setAttribute('stroke-dasharray', '8 4');
+        arcLayer.appendChild(circle);
+        return;
+      }
+
+      const startRad = (startDeg - 90) * (Math.PI / 180);
+      const endRad = (startDeg + deltaDeg - 90) * (Math.PI / 180);
+
+      const x1 = cx + r * Math.cos(startRad);
+      const y1 = cy + r * Math.sin(startRad);
+      const x2 = cx + r * Math.cos(endRad);
+      const y2 = cy + r * Math.sin(endRad);
+
+      const largeArcFlag = Math.abs(deltaDeg) > 180 ? 1 : 0;
+      const sweepFlag = deltaDeg > 0 ? 1 : 0;
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', `M ${x1} ${y1} A ${r} ${r} 0 ${largeArcFlag} ${sweepFlag} ${x2} ${y2}`);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', color);
+      path.setAttribute('stroke-width', '5');
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-dasharray', '6 4');
+      arcLayer.appendChild(path);
+    }
+
+    // =========================================================================
+    // 6. 通用「十字加尖嘴並寫上『北』字」方向標繪製器
+    // =========================================================================
+    function renderNorthCrossIntoGroup(containerGroup, cx, cy, armLen, northSlot, showBackdropCircle = false) {
+      containerGroup.innerHTML = '';
+      const northAngleDeg = northSlot * 45;
+
+      if (showBackdropCircle) {
+        const bgCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        bgCircle.setAttribute('cx', cx);
+        bgCircle.setAttribute('cy', cy);
+        bgCircle.setAttribute('r', armLen + 18);
+        bgCircle.setAttribute('fill', 'rgba(255, 255, 255, 0.94)');
+        bgCircle.setAttribute('stroke', '#e11d48');
+        bgCircle.setAttribute('stroke-width', '2.5');
+        containerGroup.appendChild(bgCircle);
+      }
+
+      const crossGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      crossGroup.setAttribute('transform', `rotate(${northAngleDeg} ${cx} ${cy})`);
+
+      const lineNS = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      lineNS.setAttribute('x1', cx);
+      lineNS.setAttribute('y1', cy - armLen + 3);
+      lineNS.setAttribute('x2', cx);
+      lineNS.setAttribute('y2', cy + armLen);
+      lineNS.setAttribute('stroke', '#1e293b');
+      lineNS.setAttribute('stroke-width', '2.6');
+      lineNS.setAttribute('stroke-linecap', 'round');
+      crossGroup.appendChild(lineNS);
+
+      const lineWE = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      lineWE.setAttribute('x1', cx - armLen);
+      lineWE.setAttribute('y1', cy);
+      lineWE.setAttribute('x2', cx + armLen);
+      lineWE.setAttribute('y2', cy);
+      lineWE.setAttribute('stroke', '#1e293b');
+      lineWE.setAttribute('stroke-width', '2.6');
+      lineWE.setAttribute('stroke-linecap', 'round');
+      crossGroup.appendChild(lineWE);
+
+      const arrowHead = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      arrowHead.setAttribute('points', `${cx},${cy - armLen - 7} ${cx - 6},${cy - armLen + 4} ${cx + 6},${cy - armLen + 4}`);
+      arrowHead.setAttribute('fill', '#e11d48');
+      crossGroup.appendChild(arrowHead);
+
+      const centerDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      centerDot.setAttribute('cx', cx);
+      centerDot.setAttribute('cy', cy);
+      centerDot.setAttribute('r', '2.5');
+      centerDot.setAttribute('fill', '#0f172a');
+      crossGroup.appendChild(centerDot);
+
+      containerGroup.appendChild(crossGroup);
+
+      const rad = (northAngleDeg - 90) * (Math.PI / 180);
+      const labelDist = armLen + 14;
+      const lx = cx + labelDist * Math.cos(rad);
+      const ly = cy + labelDist * Math.sin(rad) + 5;
+
+      const labelNorth = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      labelNorth.setAttribute('x', lx);
+      labelNorth.setAttribute('y', ly);
+      labelNorth.setAttribute('text-anchor', 'middle');
+      labelNorth.setAttribute('font-size', armLen >= 26 ? '15' : '13');
+      labelNorth.setAttribute('font-weight', '900');
+      labelNorth.setAttribute('fill', '#e11d48');
+      labelNorth.textContent = '北';
+      containerGroup.appendChild(labelNorth);
+    }
+
+    function renderNorthCrossCompass(svgElementId, northSlot) {
+      const svg = document.getElementById(svgElementId);
+      if (!svg) return;
+      renderNorthCrossIntoGroup(svg, 55, 55, 29, northSlot, false);
+    }
+
+    // =========================================================================
+    // 7. 模式二：考考你（5個測驗版本、題型 4 作答後即時演示（正上方固定為北）、錯題地圖快照分析）
+    // =========================================================================
+    function selectQuizVersion(versionKey) {
+      playSfx('click');
+      cancelQuizTurnAnimation();
+      selectedQuizVersion = versionKey;
+      updateVersionTabsUI();
+      startNewQuizSession();
+    }
+
+    function updateVersionTabsUI() {
+      document.querySelectorAll('.ver-btn').forEach(btn => {
+        const ver = btn.getAttribute('data-ver');
+        const isMixed = ver === 'mixed';
+        const baseSpan = isMixed ? 'sm:col-span-2 lg:col-span-1 ' : '';
+        if (ver === selectedQuizVersion) {
+          btn.className = `ver-btn ${baseSpan}p-2.5 sm:p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between bg-sky-600 border-sky-600 text-white shadow-sm`;
+          btn.querySelector('span:first-child').className = 'text-[11px] font-black text-sky-100';
+          btn.querySelector('span:last-child').className = 'text-xs sm:text-sm font-black text-white mt-0.5';
+        } else {
+          btn.className = `ver-btn ${baseSpan}p-2.5 sm:p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between bg-white border-slate-200 hover:border-sky-400`;
+          btn.querySelector('span:first-child').className = 'text-[11px] font-black text-sky-600';
+          btn.querySelector('span:last-child').className = 'text-xs sm:text-sm font-black text-slate-800 mt-0.5';
+        }
+      });
+    }
+
+    function startNewQuizSession() {
+      cancelQuizTurnAnimation();
+      quizQuestionIndex = 0;
+      quizScore = 0;
+      quizHistory = [];
+      currentQuestion = null;
+      hasAnsweredCurrent = false;
+
+      gridLandmarks = shuffleArray([...LANDMARK_POOL]);
+
+      document.getElementById('quiz-active-view').classList.remove('hidden');
+      document.getElementById('quiz-summary-view').classList.add('hidden');
+
+      updateQuizHeader();
+      generateQuestionForCurrentIndex();
+    }
+
+    function updateQuizHeader() {
+      const displayNum = Math.min(quizQuestionIndex + 1, TOTAL_QUESTIONS);
+      document.getElementById('quiz-progress-text').textContent = `第 ${displayNum} / ${TOTAL_QUESTIONS} 題`;
+      document.getElementById('quiz-score-text').textContent = `${quizScore} / 100 分`;
+
+      const pct = Math.round((displayNum / TOTAL_QUESTIONS) * 100);
+      const bar = document.getElementById('quiz-progress-bar');
+      if (bar) bar.style.width = `${pct}%`;
+    }
+
+    function renderCommunityGrid(highlightMap = {}) {
+      const container = document.getElementById('community-grid');
+      container.innerHTML = '';
+
+      gridLandmarks.forEach((lm, idx) => {
+        const role = highlightMap[idx];
+        let cardStyle = 'bg-white border-emerald-200/90 text-slate-800';
+        let badgeHtml = '';
+
+        if (role === 'base') {
+          cardStyle = 'bg-amber-100/95 border-amber-500 ring-2 ring-amber-400 text-amber-950';
+          badgeHtml = '<span class="absolute -top-2 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-amber-500 text-white text-[10px] font-black rounded-full shadow z-30 whitespace-nowrap">方向標位置</span>';
+        } else if (role === 'target') {
+          cardStyle = 'bg-rose-200 border-rose-600 ring-4 ring-rose-300 text-rose-950 scale-[1.03] shadow-md';
+          badgeHtml = '<span class="absolute -top-2 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-rose-600 text-white text-[10px] font-black rounded-full shadow z-30 whitespace-nowrap">目標地方</span>';
+        } else if (role === 'mid') {
+          cardStyle = 'bg-sky-100 border-sky-500 ring-2 ring-sky-300 text-sky-950';
+          badgeHtml = '<span class="absolute -top-2 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-sky-600 text-white text-[10px] font-black rounded-full shadow z-30 whitespace-nowrap">轉折地方</span>';
+        }
+
+        const cell = document.createElement('div');
+        cell.className = `relative rounded-2xl border-2 p-2 flex flex-col items-center justify-center text-center shadow-sm transition-all ${cardStyle}`;
+        cell.innerHTML = `
+          ${badgeHtml}
+          <span class="text-2xl sm:text-3xl mb-1 select-none">${lm.icon}</span>
+          <span class="text-xs sm:text-sm font-black leading-tight">${lm.name}</span>
+        `;
+        container.appendChild(cell);
+      });
+    }
+
+    function getDirectionBetweenCells(idxA, idxB, northOffset) {
+      const rA = Math.floor(idxA / 3), cA = idxA % 3;
+      const rB = Math.floor(idxB / 3), cB = idxB % 3;
+      const dr = rB - rA;
+      const dc = cB - cA;
+
+      if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) {
+        return null;
+      }
+      const stepY = dr === 0 ? 0 : dr / Math.abs(dr);
+      const stepX = dc === 0 ? 0 : dc / Math.abs(dc);
+
+      const screenSlot = SCREEN_SLOT_VECTORS.findIndex(v => v.dx === stepX && v.dy === stepY);
+      if (screenSlot === -1) return null;
+
+      const dirIndex = (screenSlot - northOffset + 8) % 8;
+      return DIRECTIONS[dirIndex];
+    }
+
+    function renderVisualExplanationOnMap(arrowsList, compassCellsList, northSlot) {
+      const arrowsGroup = document.getElementById('map-arrows-group');
+      const compassGroup = document.getElementById('map-placed-compass-group');
+      arrowsGroup.innerHTML = '';
+      compassGroup.innerHTML = '';
+
+      const coords = [50, 150, 250];
+
+      arrowsList.forEach((item, i) => {
+        const r1 = Math.floor(item.from / 3), c1 = item.from % 3;
+        const r2 = Math.floor(item.to / 3), c2 = item.to % 3;
+
+        const x1 = coords[c1], y1 = coords[r1];
+        const x2 = coords[c2], y2 = coords[r2];
+
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const padStart = 28;
+        const padEnd = 24;
+        const sx = x1 + padStart * Math.cos(angle);
+        const sy = y1 + padStart * Math.sin(angle);
+        const ex = x2 - padEnd * Math.cos(angle);
+        const ey = y2 - padEnd * Math.sin(angle);
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', sx);
+        line.setAttribute('y1', sy);
+        line.setAttribute('x2', ex);
+        line.setAttribute('y2', ey);
+        line.setAttribute('stroke', i === 0 ? '#e11d48' : '#2563eb');
+        line.setAttribute('stroke-width', '5');
+        line.setAttribute('stroke-linecap', 'round');
+        line.setAttribute('marker-end', i === 0 ? 'url(#arrowhead-primary)' : 'url(#arrowhead-secondary)');
+        arrowsGroup.appendChild(line);
+      });
+
+      compassCellsList.forEach(cellIdx => {
+        const r = Math.floor(cellIdx / 3);
+        const c = cellIdx % 3;
+        const cx = coords[c];
+        const cy = coords[r];
+
+        const wrapper = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        wrapper.setAttribute('class', 'beacon-pop');
+        wrapper.style.transformOrigin = `${cx}px ${cy}px`;
+        renderNorthCrossIntoGroup(wrapper, cx, cy, 19, northSlot, true);
+        compassGroup.appendChild(wrapper);
+      });
+    }
+
+    function generateQuestionForCurrentIndex() {
+      cancelQuizTurnAnimation();
+      hasAnsweredCurrent = false;
+      document.getElementById('feedback-card').classList.add('hidden');
+      document.getElementById('map-arrows-group').innerHTML = '';
+      document.getElementById('map-placed-compass-group').innerHTML = '';
+
+      // 社區平面圖題（題型 1、2、3）每一題的「北」方向位置都是隨機生成的
+      quizNorthSlotOffset = Math.floor(Math.random() * 8);
+
+      // 每題隨機排列社區地標
+      gridLandmarks = shuffleArray([...LANDMARK_POOL]);
+      renderCommunityGrid({});
+
+      let chosenType;
+      if (selectedQuizVersion === 'mixed') {
+        const typeSequence = ['type1', 'type2', 'type3', 'type4', 'type1', 'type2', 'type3', 'type4', 'type2', 'type3'];
+        chosenType = typeSequence[quizQuestionIndex % typeSequence.length];
+      } else {
+        chosenType = selectedQuizVersion;
+      }
+
+      document.getElementById('question-number-label').textContent = `第 ${quizQuestionIndex + 1} 題 / 共 ${TOTAL_QUESTIONS} 題`;
+
+      if (chosenType === 'type1') {
+        buildType1Question();
+      } else if (chosenType === 'type2') {
+        buildType2Question();
+      } else if (chosenType === 'type3') {
+        buildType3Question();
+      } else {
+        buildType4Question();
+      }
+
+      const mapCol = document.getElementById('quiz-map-column');
+      const qCol = document.getElementById('quiz-question-column');
+      const charRevealBox = document.getElementById('quiz-character-reveal-box');
+      const topTip = document.getElementById('quiz-top-tip');
+
+      // 題型 4 作答前隱藏社區平面圖，且完全不顯示方向標或人物圖
+      charRevealBox.classList.add('hidden');
+      charRevealBox.classList.remove('flex');
+
+      if (currentQuestion.needsMap) {
+        mapCol.classList.remove('hidden');
+        qCol.className = 'lg:col-span-6 space-y-5';
+        topTip.innerHTML = '<span>🧭</span> 每題「北」方向皆隨機旋轉，請先觀察右上角十字尖嘴「北」字！';
+        renderNorthCrossCompass('map-north-cross-svg', quizNorthSlotOffset);
+      } else {
+        mapCol.classList.add('hidden');
+        qCol.className = 'lg:col-span-8 lg:col-start-3 space-y-5';
+        topTip.innerHTML = '<span>🧠</span> 試想像自己站在小明的位置，想想向左或向右轉動後的面向方向！';
+      }
+
+      renderQuestionUI();
+    }
+
+    // 題型 1：【地方A】的【某方向】方是（　　）。
+    function buildType1Question() {
+      let idxA, idxB, dir;
+      while (true) {
+        idxA = Math.floor(Math.random() * 9);
+        idxB = Math.floor(Math.random() * 9);
+        if (idxA === idxB) continue;
+        const rA = Math.floor(idxA / 3), cA = idxA % 3;
+        const rB = Math.floor(idxB / 3), cB = idxB % 3;
+        if (Math.abs(rA - rB) <= 1 && Math.abs(cA - cB) <= 1) {
+          dir = getDirectionBetweenCells(idxA, idxB, quizNorthSlotOffset);
+          if (dir) break;
+        }
+      }
+
+      const lmA = gridLandmarks[idxA];
+      const lmB = gridLandmarks[idxB];
+
+      const distractors = gridLandmarks
+        .filter((_, idx) => idx !== idxA && idx !== idxB)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3)
+        .map(lm => `${lm.icon} ${lm.name}`);
+
+      const questionText = `在社區平面圖中，「${lmA.name}」的${zhDirWord(dir)}是（　　）。`;
+      const correctText = `${lmB.icon} ${lmB.name}`;
+      const options = shuffleArray([correctText, ...distractors]);
+
+      currentQuestion = {
+        needsMap: true,
+        typeKey: 'type1',
+        typeBadge: '題型 1（尋找地點）',
+        text: questionText,
+        options,
+        correctAnswer: correctText,
+        northSlot: quizNorthSlotOffset,
+        landmarksSnapshot: [...gridLandmarks],
+        highlightMap: { [idxA]: 'base', [idxB]: 'target' },
+        arrows: [{ from: idxA, to: idxB }],
+        compassCells: [idxA],
+        explanation: `把只有「北」字的方向標擺放在「${lmA.name}」上，沿著「${zhDirWord(dir)}」連線望過去，就可以找到著色顯示的「${lmB.name}」。`
+      };
+    }
+
+    // 題型 2：【地方A】在【地方B】的（　　）。
+    function buildType2Question() {
+      let idxTargetA, idxCenterB, dir;
+      while (true) {
+        idxTargetA = Math.floor(Math.random() * 9);
+        idxCenterB = Math.floor(Math.random() * 9);
+        if (idxTargetA === idxCenterB) continue;
+        dir = getDirectionBetweenCells(idxCenterB, idxTargetA, quizNorthSlotOffset);
+        if (dir) break;
+      }
+
+      const lmA = gridLandmarks[idxTargetA];
+      const lmB = gridLandmarks[idxCenterB];
+
+      const oppositeDir = DIRECTIONS[(dir.index + 4) % 8];
+      const otherDirs = DIRECTIONS
+        .filter(d => d.index !== dir.index && d.index !== oppositeDir.index)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 2);
+
+      const correctText = zhDirWord(dir);
+      const options = shuffleArray([
+        correctText,
+        zhDirWord(oppositeDir),
+        zhDirWord(otherDirs[0]),
+        zhDirWord(otherDirs[1])
+      ]);
+
+      currentQuestion = {
+        needsMap: true,
+        typeKey: 'type2',
+        typeBadge: '題型 2（辨別方向）',
+        text: `在社區平面圖中，「${lmA.name}」在「${lmB.name}」的（　　）。`,
+        options,
+        correctAnswer: correctText,
+        northSlot: quizNorthSlotOffset,
+        landmarksSnapshot: [...gridLandmarks],
+        highlightMap: { [idxCenterB]: 'base', [idxTargetA]: 'target' },
+        arrows: [{ from: idxCenterB, to: idxTargetA }],
+        compassCells: [idxCenterB],
+        explanation: `題目問在「${lmB.name}」的哪一方，所以把只有「北」字的方向標擺放在「${lmB.name}」上，再向著色的「${lmA.name}」連一條線，方向就是「${zhDirWord(dir)}」。`
+      };
+    }
+
+    // 題型 3（社區路線圖）：嚴格篩選「出發點到目的地必須走兩次（經過一個中間轉折地標）的最短路徑」
+    function buildType3Question() {
+      let idxStart, idxMid, idxEnd, dir1, dir2;
+      while (true) {
+        idxStart = Math.floor(Math.random() * 9);
+        idxMid = Math.floor(Math.random() * 9);
+        idxEnd = Math.floor(Math.random() * 9);
+        if (idxStart === idxMid || idxMid === idxEnd || idxStart === idxEnd) continue;
+
+        const rS = Math.floor(idxStart / 3), cS = idxStart % 3;
+        const rM = Math.floor(idxMid / 3), cM = idxMid % 3;
+        const rE = Math.floor(idxEnd / 3), cE = idxEnd % 3;
+
+        // 1. 起點與終點不可相鄰一步直達（必須走兩次才到達的最短路徑）
+        const distSE = Math.max(Math.abs(rS - rE), Math.abs(cS - cE));
+        if (distSE < 2) continue;
+
+        // 2. 第一段與第二段皆須為相鄰 1 格的最短步數
+        const isAdjSM = Math.abs(rS - rM) <= 1 && Math.abs(cS - cM) <= 1;
+        const isAdjME = Math.abs(rM - rE) <= 1 && Math.abs(cM - cE) <= 1;
+        if (!isAdjSM || !isAdjME) continue;
+
+        // 3. 三點不可共線（確保是真的需要轉折的兩段最短路線，而非一條直線）
+        const crossProduct = (cM - cS) * (rE - rM) - (rM - rS) * (cE - cM);
+        if (crossProduct === 0) continue;
+
+        dir1 = getDirectionBetweenCells(idxStart, idxMid, quizNorthSlotOffset);
+        dir2 = getDirectionBetweenCells(idxMid, idxEnd, quizNorthSlotOffset);
+        if (dir1 && dir2 && dir1.index !== dir2.index) break;
+      }
+
+      const lmStart = gridLandmarks[idxStart];
+      const lmMid = gridLandmarks[idxMid];
+      const lmEnd = gridLandmarks[idxEnd];
+
+      const askFirstSegment = Math.random() < 0.5;
+      const targetDir = askFirstSegment ? dir1 : dir2;
+      const correctText = zhDirWord(targetDir);
+
+      const oppTargetDir = DIRECTIONS[(targetDir.index + 4) % 8];
+      const dirSet = new Set([targetDir.index]);
+      if (oppTargetDir.index !== targetDir.index) dirSet.add(oppTargetDir.index);
+      const otherSegDir = askFirstSegment ? dir2 : dir1;
+      if (otherSegDir.index !== targetDir.index) dirSet.add(otherSegDir.index);
+
+      while (dirSet.size < 4) {
+        dirSet.add(Math.floor(Math.random() * 8));
+      }
+
+      const options = shuffleArray(Array.from(dirSet).map(i => zhDirWord(DIRECTIONS[i])));
+
+      const questionText = askFirstSegment
+        ? `（路線圖）如果欣欣要從「${lmStart.name}」前往「${lmEnd.name}」，要先向（　　）走到「${lmMid.name}」，再向${zhDirWord(dir2)}走到「${lmEnd.name}」。`
+        : `（路線圖）如果欣欣要從「${lmStart.name}」前往「${lmEnd.name}」，要先向${zhDirWord(dir1)}走到「${lmMid.name}」，再向（　　）走到「${lmEnd.name}」。`;
+
+      currentQuestion = {
+        needsMap: true,
+        typeKey: 'type3',
+        typeBadge: '題型 3（社區路線圖）',
+        text: questionText,
+        options,
+        correctAnswer: correctText,
+        northSlot: quizNorthSlotOffset,
+        landmarksSnapshot: [...gridLandmarks],
+        highlightMap: { [idxStart]: 'base', [idxMid]: 'mid', [idxEnd]: 'target' },
+        arrows: [{ from: idxStart, to: idxMid }, { from: idxMid, to: idxEnd }],
+        compassCells: [idxStart, idxMid],
+        explanation: askFirstSegment
+          ? `把方向標分別擺放在起點「${lmStart.name}」和轉折點「${lmMid.name}」上：先沿著第一條連線向「${zhDirWord(dir1)}」走到「${lmMid.name}」，再向${zhDirWord(dir2)}走到著色的「${lmEnd.name}」。`
+          : `把方向標分別擺放在起點「${lmStart.name}」和轉折點「${lmMid.name}」上：先從「${lmStart.name}」向${zhDirWord(dir1)}走到「${lmMid.name}」，再沿著連線向「${zhDirWord(dir2)}」走到著色的「${lmEnd.name}」。`
+      };
+    }
+
+    // 題型 4（人物轉向挑戰）：作答前隱藏社區圖與方向標；作答後顯示人物俯視圖（直接假設正上方就是「北」）並播放逐個直角停頓 0.3 秒的轉向動畫
+    function buildType4Question() {
+      const startIdx = Math.floor(Math.random() * 8);
+      const side = Math.random() < 0.5 ? 'left' : 'right';
+      const quarters = [1, 2, 3, 4][Math.floor(Math.random() * 4)];
+      const askBack = Math.random() < 0.35;
+
+      const steps = quarters * 2 * (side === 'right' ? 1 : -1);
+      const facingIdx = (startIdx + steps + 16) % 8;
+      const backIdx = (facingIdx + 4) % 8;
+
+      const targetIdx = askBack ? backIdx : facingIdx;
+      const startDir = DIRECTIONS[startIdx];
+      const facingDir = DIRECTIONS[facingIdx];
+      const targetDir = DIRECTIONS[targetIdx];
+      const sideText = side === 'left' ? '左' : '右';
+      const askText = askBack ? '背向' : '面向';
+
+      const wrongSteps = quarters * 2 * (side === 'right' ? -1 : 1);
+      const wrongFacingIdx = (startIdx + wrongSteps + 16) % 8;
+
+      const dirSet = new Set([targetIdx]);
+      if (wrongFacingIdx !== targetIdx) dirSet.add(wrongFacingIdx);
+      if (facingIdx !== targetIdx) dirSet.add(facingIdx);
+      while (dirSet.size < 4) {
+        dirSet.add(Math.floor(Math.random() * 8));
+      }
+
+      const correctText = zhDirWord(targetDir);
+      const options = shuffleArray(Array.from(dirSet).map(i => zhDirWord(DIRECTIONS[i])));
+
+      // 題型 4 直接假設正上方就是「北」（northSlot = 0）
+      const fixedNorthOffset = 0;
+      const startScreenAngle = getScreenAngleWithOffset(startIdx, fixedNorthOffset);
+      const deltaDeg = quarters * 90 * (side === 'right' ? 1 : -1);
+
+      let explanationText = `看下方的俯視圖（上方為北方，每轉 1 個直角即轉過 2 個方向格）：小明原本面向${zhDirWord(startDir)}，向${sideText}轉了 ${quarters} 個直角，會面向「${zhDirWord(facingDir)}」。`;
+      if (askBack) {
+        explanationText += `因為題目問現在「背向」哪一方，與${zhDirWord(facingDir)}相反的方向就是「${zhDirWord(targetDir)}」。`;
+      }
+
+      currentQuestion = {
+        needsMap: false,
+        typeKey: 'type4',
+        typeBadge: '題型 4（人物轉向）',
+        text: `小明原本面向${zhDirWord(startDir)}，他向${sideText}轉了 ${quarters} 個直角，現在他${askText}哪一方？`,
+        options,
+        correctAnswer: correctText,
+        northSlot: fixedNorthOffset,
+        startIdx,
+        facingIdx,
+        side,
+        quarters,
+        startAngle: startScreenAngle,
+        targetAngle: startScreenAngle + deltaDeg,
+        explanation: explanationText
+      };
+    }
+
+    function renderQuestionUI() {
+      document.getElementById('question-type-badge').textContent = currentQuestion.typeBadge;
+      document.getElementById('question-text').textContent = currentQuestion.text;
+
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      const labels = ['A', 'B', 'C', 'D'];
+      currentQuestion.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn w-full p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-400 text-left font-bold text-base sm:text-lg text-slate-800 transition flex items-center gap-3 shadow-sm active:scale-[0.99]';
+        btn.onclick = () => submitQuizAnswer(optText, btn);
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-black flex items-center justify-center shrink-0 text-sm">${labels[idx]}</span>
+          <span>${optText}</span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    // 繪製題型 4 俯視圖外圍的純中文方向（正上方固定為「北」）
+    function renderQuizTopDownLabels(layerId, cx = 130, cy = 130, radius = 114) {
+      const layer = document.getElementById(layerId);
+      if (!layer) return;
+      layer.innerHTML = '';
+
+      DIRECTIONS.forEach((dir, idx) => {
+        const screenAngle = getScreenAngleWithOffset(idx, 0);
+        const rad = (screenAngle - 90) * (Math.PI / 180);
+        const x = cx + radius * Math.cos(rad);
+        const y = cy + radius * Math.sin(rad) + 4;
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', x);
+        text.setAttribute('y', y);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', idx === 0 ? '13.5' : '10.5');
+        text.setAttribute('font-weight', '900');
+        text.setAttribute('fill', idx === 0 ? '#e11d48' : '#334155');
+        text.textContent = idx === 0 ? '▲北' : dir.zh;
+        layer.appendChild(text);
+      });
+    }
+
+    function cancelQuizTurnAnimation() {
+      quizTurnRunId++;
+      if (quizTurnTimeout !== null) {
+        clearTimeout(quizTurnTimeout);
+        quizTurnTimeout = null;
+      }
+    }
+
+    function sleepQuizMs(ms) {
+      return new Promise(resolve => {
+        quizTurnTimeout = setTimeout(() => {
+          quizTurnTimeout = null;
+          resolve();
+        }, ms);
+      });
+    }
+
+    // 題型 4 作答後即時顯示人物俯視圖（正上方固定為「北」），並以每轉 1 個直角停頓 0.3 秒的節奏演繹轉向過程
+    async function animateQuizCharacterTurn(q) {
+      const runId = ++quizTurnRunId;
+      const revealBox = document.getElementById('quiz-character-reveal-box');
+      const badge = document.getElementById('quiz-char-anim-badge');
+      const charEl = document.getElementById('quiz-xiaoming-group');
+
+      revealBox.classList.remove('hidden');
+      revealBox.classList.add('flex');
+      renderQuizTopDownLabels('quiz-topdown-labels-layer', 130, 130, 114);
+
+      let runningAngle = q.startAngle;
+      let runningIdx = q.startIdx;
+      const sideSign = q.side === 'right' ? 1 : -1;
+      const sideText = q.side === 'left' ? '左' : '右';
+
+      charEl.style.transition = 'none';
+      charEl.style.transform = `rotate(${runningAngle}deg)`;
+      badge.textContent = `初始面向：${zhDirWord(DIRECTIONS[runningIdx])}`;
+      void charEl.offsetWidth;
+
+      await sleepQuizMs(220);
+      if (runId !== quizTurnRunId) return;
+
+      for (let step = 1; step <= q.quarters; step++) {
+        if (runId !== quizTurnRunId) return;
+
+        playSfx('turn');
+        runningAngle += 90 * sideSign;
+        runningIdx = (runningIdx + 2 * sideSign + 16) % 8;
+
+        badge.textContent = `向${sideText}轉第 ${step} 個直角 → 面向${zhDirWord(DIRECTIONS[runningIdx])}`;
+        charEl.style.transition = 'transform 0.4s cubic-bezier(0.25, 1, 0.5, 1)';
+        charEl.style.transform = `rotate(${runningAngle}deg)`;
+
+        await sleepQuizMs(410);
+        if (runId !== quizTurnRunId) return;
+
+        if (step < q.quarters) {
+          badge.textContent = `⏸️ 停頓觀察：已轉 ${step} 個直角（面向${zhDirWord(DIRECTIONS[runningIdx])}）`;
+          await sleepQuizMs(300);
+          if (runId !== quizTurnRunId) return;
+        }
+      }
+
+      badge.textContent = `✅ 完成轉向：現在面向${zhDirWord(DIRECTIONS[q.facingIdx])}`;
+    }
+
+    function submitQuizAnswer(selectedOption, clickedBtn) {
+      if (hasAnsweredCurrent) return;
+      hasAnsweredCurrent = true;
+
+      const isCorrect = selectedOption === currentQuestion.correctAnswer;
+      if (isCorrect) {
+        quizScore += 10;
+        playSfx('correct');
+      } else {
+        playSfx('wrong');
+      }
+
+      // 儲存完整題目快照，供 10 題結束後在錯題分析中完整重現該題當時的社區圖位置或人物轉向圖示
+      quizHistory.push({
+        questionNum: quizQuestionIndex + 1,
+        typeKey: currentQuestion.typeKey,
+        typeBadge: currentQuestion.typeBadge,
+        questionText: currentQuestion.text,
+        userAnswer: selectedOption,
+        correctAnswer: currentQuestion.correctAnswer,
+        isCorrect,
+        explanation: currentQuestion.explanation,
+        needsMap: currentQuestion.needsMap,
+        northSlot: currentQuestion.northSlot,
+        landmarksSnapshot: currentQuestion.landmarksSnapshot ? [...currentQuestion.landmarksSnapshot] : null,
+        highlightMap: currentQuestion.highlightMap ? { ...currentQuestion.highlightMap } : null,
+        arrows: currentQuestion.arrows ? [...currentQuestion.arrows] : null,
+        compassCells: currentQuestion.compassCells ? [...currentQuestion.compassCells] : null,
+        startIdx: currentQuestion.startIdx,
+        facingIdx: currentQuestion.facingIdx,
+        targetAngle: currentQuestion.targetAngle
+      });
+
+      updateQuizHeader();
+
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.disabled = true;
+        const text = btn.querySelector('span:last-child').textContent;
+        if (text === currentQuestion.correctAnswer) {
+          btn.className = 'w-full p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left font-black text-base sm:text-lg text-emerald-900 flex items-center gap-3 shadow-sm';
+          btn.querySelector('span:first-child').className = 'w-8 h-8 rounded-xl bg-emerald-500 text-white font-black flex items-center justify-center shrink-0 text-sm';
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.className = 'w-full p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left font-bold text-base sm:text-lg text-rose-900 flex items-center gap-3';
+          btn.querySelector('span:first-child').className = 'w-8 h-8 rounded-xl bg-rose-500 text-white font-black flex items-center justify-center shrink-0 text-sm';
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      if (currentQuestion.needsMap) {
+        renderCommunityGrid(currentQuestion.highlightMap);
+        renderVisualExplanationOnMap(currentQuestion.arrows, currentQuestion.compassCells, currentQuestion.northSlot);
+      } else {
+        // 題型 4 作答後立即顯示人物俯視圖（正上方為北）並播放逐個直角停頓 0.3 秒的轉向過程
+        animateQuizCharacterTurn(currentQuestion);
+      }
+
+      const fbCard = document.getElementById('feedback-card');
+      fbCard.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+      if (isCorrect) {
+        fbCard.classList.add('bg-emerald-50', 'border-emerald-300');
+        document.getElementById('feedback-icon').textContent = '🎉';
+        document.getElementById('feedback-title').textContent = '答對了！';
+        document.getElementById('feedback-title').className = 'text-xl font-black text-emerald-800';
+      } else {
+        fbCard.classList.add('bg-rose-50', 'border-rose-300');
+        document.getElementById('feedback-icon').textContent = '💡';
+        document.getElementById('feedback-title').textContent = `再想想看！正確答案是：${currentQuestion.correctAnswer}`;
+        document.getElementById('feedback-title').className = 'text-lg sm:text-xl font-black text-rose-800';
+      }
+
+      document.getElementById('feedback-explanation').textContent = currentQuestion.explanation;
+
+      const nextBtnLabel = document.getElementById('next-btn-label');
+      if (quizQuestionIndex + 1 >= TOTAL_QUESTIONS) {
+        nextBtnLabel.textContent = '查看成績報告';
+      } else {
+        nextBtnLabel.textContent = '下一題';
+      }
+    }
+
+    function handleNextStep() {
+      playSfx('click');
+      cancelQuizTurnAnimation();
+      quizQuestionIndex++;
+      if (quizQuestionIndex >= TOTAL_QUESTIONS) {
+        showQuizSummaryReport();
+      } else {
+        updateQuizHeader();
+        generateQuestionForCurrentIndex();
+      }
+    }
+
+    // 為錯題分析報告建立該題當時的社區平面圖完整 SVG 快照（包含隨機「北」方方向標、參照地標方向標、著色目標物件及連線）
+    function createSnapshotCommunityMapSVG(item) {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 320 385');
+      svg.setAttribute('class', 'w-full max-w-[300px] mx-auto bg-emerald-50/80 rounded-2xl border-2 border-emerald-200 shadow-sm');
+
+      // 頂部標題與該題隨機「北」方十字尖嘴方向標
+      const title = document.createElementNS(svgNS, 'text');
+      title.setAttribute('x', '16');
+      title.setAttribute('y', '34');
+      title.setAttribute('font-size', '14');
+      title.setAttribute('font-weight', '900');
+      title.setAttribute('fill', '#1e293b');
+      title.textContent = '🏘️ 該題社區平面圖位置';
+      svg.appendChild(title);
+
+      const sub = document.createElementNS(svgNS, 'text');
+      sub.setAttribute('x', '16');
+      sub.setAttribute('y', '54');
+      sub.setAttribute('font-size', '11');
+      sub.setAttribute('font-weight', '700');
+      sub.setAttribute('fill', '#e11d48');
+      sub.textContent = `「北」字尖嘴指向${SLOT_NAMES[item.northSlot]}`;
+      svg.appendChild(sub);
+
+      const topNorthGroup = document.createElementNS(svgNS, 'g');
+      renderNorthCrossIntoGroup(topNorthGroup, 268, 42, 18, item.northSlot, true);
+      svg.appendChild(topNorthGroup);
+
+      // 九宮格繪製區
+      const coordsX = [60, 160, 260];
+      const coordsY = [132, 232, 332];
+
+      item.landmarksSnapshot.forEach((lm, idx) => {
+        const r = Math.floor(idx / 3);
+        const c = idx % 3;
+        const cx = coordsX[c];
+        const cy = coordsY[r];
+        const role = item.highlightMap ? item.highlightMap[idx] : null;
+
+        let fill = '#ffffff';
+        let stroke = '#a7f3d0';
+        let strokeWidth = '2';
+
+        if (role === 'base') {
+          fill = '#fef3c7';
+          stroke = '#f59e0b';
+          strokeWidth = '3';
+        } else if (role === 'target') {
+          fill = '#fecdd3';
+          stroke = '#e11d48';
+          strokeWidth = '3.5';
+        } else if (role === 'mid') {
+          fill = '#e0f2fe';
+          stroke = '#0284c7';
+          strokeWidth = '3';
+        }
+
+        const rect = document.createElementNS(svgNS, 'rect');
+        rect.setAttribute('x', cx - 44);
+        rect.setAttribute('y', cy - 44);
+        rect.setAttribute('width', '88');
+        rect.setAttribute('height', '88');
+        rect.setAttribute('rx', '14');
+        rect.setAttribute('fill', fill);
+        rect.setAttribute('stroke', stroke);
+        rect.setAttribute('stroke-width', strokeWidth);
+        svg.appendChild(rect);
+
+        const iconText = document.createElementNS(svgNS, 'text');
+        iconText.setAttribute('x', cx);
+        iconText.setAttribute('y', cy - 4);
+        iconText.setAttribute('text-anchor', 'middle');
+        iconText.setAttribute('font-size', '24');
+        iconText.textContent = lm.icon;
+        svg.appendChild(iconText);
+
+        const nameText = document.createElementNS(svgNS, 'text');
+        nameText.setAttribute('x', cx);
+        nameText.setAttribute('y', cy + 22);
+        nameText.setAttribute('text-anchor', 'middle');
+        nameText.setAttribute('font-size', '12.5');
+        nameText.setAttribute('font-weight', '900');
+        nameText.setAttribute('fill', '#1e293b');
+        nameText.textContent = lm.name;
+        svg.appendChild(nameText);
+
+        if (role === 'target') {
+          const tagBg = document.createElementNS(svgNS, 'rect');
+          tagBg.setAttribute('x', cx - 26);
+          tagBg.setAttribute('y', cy - 52);
+          tagBg.setAttribute('width', '52');
+          tagBg.setAttribute('height', '16');
+          tagBg.setAttribute('rx', '8');
+          tagBg.setAttribute('fill', '#e11d48');
+          svg.appendChild(tagBg);
+
+          const tagTxt = document.createElementNS(svgNS, 'text');
+          tagTxt.setAttribute('x', cx);
+          tagTxt.setAttribute('y', cy - 41);
+          tagTxt.setAttribute('text-anchor', 'middle');
+          tagTxt.setAttribute('font-size', '9.5');
+          tagTxt.setAttribute('font-weight', '900');
+          tagTxt.setAttribute('fill', '#ffffff');
+          tagTxt.textContent = '目標地方';
+          svg.appendChild(tagTxt);
+        }
+      });
+
+      const defs = document.createElementNS(svgNS, 'defs');
+      defs.innerHTML = `
+        <marker id="snap-arrow-red-${item.questionNum}" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+          <polygon points="0 0, 7 3.5, 0 7" fill="#e11d48" />
+        </marker>
+        <marker id="snap-arrow-blue-${item.questionNum}" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+          <polygon points="0 0, 7 3.5, 0 7" fill="#2563eb" />
+        </marker>
+      `;
+      svg.appendChild(defs);
+
+      if (item.arrows) {
+        item.arrows.forEach((arr, idx) => {
+          const r1 = Math.floor(arr.from / 3), c1 = arr.from % 3;
+          const r2 = Math.floor(arr.to / 3), c2 = arr.to % 3;
+          const x1 = coordsX[c1], y1 = coordsY[r1];
+          const x2 = coordsX[c2], y2 = coordsY[r2];
+
+          const angle = Math.atan2(y2 - y1, x2 - x1);
+          const sx = x1 + 26 * Math.cos(angle);
+          const sy = y1 + 26 * Math.sin(angle);
+          const ex = x2 - 22 * Math.cos(angle);
+          const ey = y2 - 22 * Math.sin(angle);
+
+          const line = document.createElementNS(svgNS, 'line');
+          line.setAttribute('x1', sx);
+          line.setAttribute('y1', sy);
+          line.setAttribute('x2', ex);
+          line.setAttribute('y2', ey);
+          line.setAttribute('stroke', idx === 0 ? '#e11d48' : '#2563eb');
+          line.setAttribute('stroke-width', '4.5');
+          line.setAttribute('stroke-linecap', 'round');
+          line.setAttribute('marker-end', idx === 0 ? `url(#snap-arrow-red-${item.questionNum})` : `url(#snap-arrow-blue-${item.questionNum})`);
+          svg.appendChild(line);
+        });
+      }
+
+      if (item.compassCells) {
+        item.compassCells.forEach(cellIdx => {
+          const r = Math.floor(cellIdx / 3);
+          const c = cellIdx % 3;
+          const cx = coordsX[c];
+          const cy = coordsY[r];
+          const placedGroup = document.createElementNS(svgNS, 'g');
+          renderNorthCrossIntoGroup(placedGroup, cx, cy, 17, item.northSlot, true);
+          svg.appendChild(placedGroup);
+        });
+      }
+
+      return svg;
+    }
+
+    // 為錯題分析建立人物轉向題的俯視示意圖快照（正上方固定為「北」）
+    function createSnapshotCharacterSVG(item) {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 260 260');
+      svg.setAttribute('class', 'w-full max-w-[230px] mx-auto bg-sky-50/70 rounded-2xl border-2 border-sky-200 shadow-sm');
+
+      svg.innerHTML = `
+        <circle cx="130" cy="130" r="98" fill="#ffffff" stroke="#bae6fd" stroke-width="2" />
+        <g stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4">
+          <line x1="130" y1="32" x2="130" y2="228" />
+          <line x1="32" y1="130" x2="228" y2="130" />
+          <line x1="60" y1="60" x2="200" y2="200" />
+          <line x1="200" y1="60" x2="60" y2="200" />
+        </g>
+        <g id="snap-labels-${item.questionNum}"></g>
+        <g transform="rotate(${item.targetAngle} 130 130)">
+          <polygon points="130,38 98,130 162,130" fill="#fef08a" opacity="0.88" />
+          <polygon points="130,33 122,48 138,48" fill="#ea580c" />
+          <rect x="98" y="96" width="11" height="26" rx="5.5" fill="#3b82f6" />
+          <rect x="151" y="96" width="11" height="26" rx="5.5" fill="#ef4444" />
+          <ellipse cx="130" cy="132" rx="31" ry="17" fill="#38bdf8" />
+          <circle cx="130" cy="128" r="18" fill="#1e293b" />
+          <text x="130" y="133" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">小明</text>
+        </g>
+      `;
+
+      const labelsLayer = svg.querySelector(`#snap-labels-${item.questionNum}`);
+      DIRECTIONS.forEach((dir, idx) => {
+        const screenAngle = getScreenAngleWithOffset(idx, 0);
+        const rad = (screenAngle - 90) * (Math.PI / 180);
+        const x = 130 + 112 * Math.cos(rad);
+        const y = 130 + 112 * Math.sin(rad) + 4;
+
+        const text = document.createElementNS(svgNS, 'text');
+        text.setAttribute('x', x);
+        text.setAttribute('y', y);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', idx === 0 ? '12.5' : '10.5');
+        text.setAttribute('font-weight', '900');
+        text.setAttribute('fill', idx === 0 ? '#e11d48' : '#334155');
+        text.textContent = idx === 0 ? '▲北' : dir.zh;
+        labelsLayer.appendChild(text);
+      });
+
+      return svg;
+    }
+
+    function showQuizSummaryReport() {
+      playSfx('fanfare');
+      document.getElementById('quiz-active-view').classList.add('hidden');
+      document.getElementById('quiz-summary-view').classList.remove('hidden');
+
+      const correctCount = quizHistory.filter(item => item.isCorrect).length;
+      const wrongList = quizHistory.filter(item => !item.isCorrect);
+
+      document.getElementById('summary-final-score').textContent = quizScore;
+      document.getElementById('summary-correct-count').textContent = correctCount;
+      document.getElementById('summary-wrong-count').textContent = wrongList.length;
+      document.getElementById('wrong-list-badge').textContent = `共 ${wrongList.length} 題錯題`;
+
+      let trophy = '🏆';
+      let comment = '';
+      if (quizScore === 100) {
+        trophy = '👑';
+        comment = '滿分表現！全部 10 題都答對了！你已經完全掌握八個方向與直角轉向的秘訣，是班上的「方向小博士」！';
+      } else if (quizScore >= 80) {
+        trophy = '🌟';
+        comment = '成績非常優異！你對八個方向有很強的認識，看看下面的錯題分析，下次一定能拿 100 分！';
+      } else if (quizScore >= 60) {
+        trophy = '👍';
+        comment = '表現不錯，已經達標了！仔細檢視下面的錯題與社區圖位置示範，再挑戰一次吧！';
+      } else {
+        trophy = '💪';
+        comment = '別灰心，多練習就會進步！建議先回到「探索模式」轉動人物與變換「北」的位置觀察方向，再來重新挑戰 10 題！';
+      }
+
+      document.getElementById('summary-trophy').textContent = trophy;
+      document.getElementById('summary-comment').textContent = comment;
+
+      const wrongContainer = document.getElementById('wrong-answers-container');
+      wrongContainer.innerHTML = '';
+
+      if (wrongList.length === 0) {
+        wrongContainer.innerHTML = `
+          <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-2xl p-6 text-center space-y-2">
+            <div class="text-4xl">🎖️</div>
+            <h4 class="text-xl font-black text-emerald-800">滿分表現！全部 10 題都答對了！</h4>
+            <p class="text-sm sm:text-base font-bold text-emerald-700">
+              你在本次 10 題挑戰中沒有任何錯題，繼續保持這份細心與空間感！
+            </p>
+          </div>
+        `;
+      } else {
+        wrongList.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'bg-rose-50/60 border-2 border-rose-200 rounded-3xl p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center';
+
+          const textCol = document.createElement('div');
+          textCol.className = 'md:col-span-7 space-y-3';
+          textCol.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-black">第 ${item.questionNum} 題（${item.typeBadge}）</span>
+            </div>
+            <p class="font-black text-slate-800 text-base sm:text-lg leading-relaxed">${item.questionText}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+              <div class="bg-white px-3.5 py-2.5 rounded-xl border border-rose-200 text-rose-700 font-bold">
+                ❌ 你的選擇：${item.userAnswer}
+              </div>
+              <div class="bg-emerald-50 px-3.5 py-2.5 rounded-xl border border-emerald-300 text-emerald-800 font-black">
+                ✅ 正確答案：${item.correctAnswer}
+              </div>
+            </div>
+            <div class="bg-white/95 px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-700 font-medium leading-relaxed">
+              <strong class="text-indigo-600">💡 解題原因：</strong>${item.explanation}
+            </div>
+          `;
+
+          const visualCol = document.createElement('div');
+          visualCol.className = 'md:col-span-5 flex flex-col items-center justify-center';
+          if (item.needsMap && item.landmarksSnapshot) {
+            visualCol.appendChild(createSnapshotCommunityMapSVG(item));
+          } else {
+            visualCol.appendChild(createSnapshotCharacterSVG(item));
+            const cap = document.createElement('span');
+            cap.className = 'text-[11px] font-bold text-slate-500 mt-1.5';
+            cap.textContent = '🧭 小明轉向後的最終面向示意圖（上方為北）';
+            visualCol.appendChild(cap);
+          }
+
+          card.appendChild(textCol);
+          card.appendChild(visualCol);
+          wrongContainer.appendChild(card);
+        });
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 8. 頁面初始化與清理
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderExploreCompass();
+      renderTopDownLabels();
+      updateCurrentFacingLabel();
+      updatePreviewSentence();
+    });
+
+    window.addEventListener('beforeunload', () => {
+      stopBgmLoop();
+      cancelTurnAnimation();
+      cancelQuizTurnAnimation();
+    });
+  </script>
+</body>
+</html>
